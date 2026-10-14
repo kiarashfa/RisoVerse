@@ -1,0 +1,13 @@
+# Environment
+.env
+
+# private working notes
+docs/
+Instructions.md
+
+# build output
+dist/
+.astro/
+
+# local tools
+.tools/
