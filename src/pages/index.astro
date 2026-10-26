@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@layouts/Base.astro';
+import type { CatalogueConfig } from '@lib/catalogue-page';
+import { movieHref } from '@lib/paths';
+
+const films = (await getCollection('movies')).sort((a, b) => a.data.order - b.data.order);
+/** Blank plates waiting for the next titles, so the sheet already reads as a list. */
+const RESERVED = 3;
+
+const sheetInks = films[0]?.data.inks ?? [];
+const config: CatalogueConfig = {
+  inks: sheetInks,
+  films: films.map((f) => ({ id: f.id, inks: f.data.inks })),
+};
+---
+
+<Base
+  title="RisoVerse · favorite films and series, scene by scene"
+  description="A catalogue of favorite films and series, each printed as one Risograph sheet of hand-animated isometric dioramas, drawn entirely in code."
+>
+  <canvas
+    id="catalogue-canvas"
+    class="pointer-events-none fixed inset-0 block h-dvh w-screen"
+    aria-hidden="true"
+  ></canvas>
+
+  <main id="catalogue" class="relative mx-auto max-w-[1180px] px-6 pt-20 pb-28 sm:px-14 sm:pt-24">
+    <header class="printed mb-14 text-ink-black sm:mb-20">
+      <p class="font-book text-sm tracking-[0.22em] [font-variant-caps:all-small-caps] text-ink-red">
+        A catalogue of favorite films and series · printed in spot inks
+      </p>
+      <h1 class="mt-2 font-book text-6xl leading-none font-normal tracking-tight sm:text-8xl">RisoVerse</h1>
+      <p class="mt-4 max-w-xl font-book text-lg italic sm:text-xl">
+        Each title is one printed sheet: its scenes as isometric dollhouse rooms, inked by hand in code and
+        breathing on the page.
+      </p>
+    </header>
+
+    <ol class="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14" aria-label="Films and series">
+      {films.map((film) => (
+        <li>
+          <a
+            class="plate group block p-6 text-ink-black no-underline outline-none sm:p-8"
+            href={movieHref(film.id)}
+            data-plate={film.id}
+          >
+            <div class="aspect-[4/3] w-full" data-art aria-hidden="true" />
+            <div class="printed mt-6">
+              <h2 class="font-book text-4xl leading-tight font-normal sm:text-5xl">{film.data.title}</h2>
+              <p class="mt-2 flex flex-wrap items-center gap-x-4 font-book text-base tracking-[0.16em] [font-variant-caps:all-small-caps]">
+                <span>{film.data.years}</span>
+                <span>{film.data.scenes.length} scenes</span>
+                <span class="inline-block h-4 w-40" data-swatches aria-hidden="true" />
+              </p>
+              <p class="sr-only">{film.data.description}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+      {Array.from({ length: RESERVED }, (_, i) => (
+        <li>
+          <div class="plate relative block p-6 sm:p-8" data-plate={`reserved-${i}`}>
+            <div class="aspect-[4/3] w-full" data-art />
+            <div class="mt-6 h-[5.5rem]" />
+            <p class="printed absolute inset-0 m-auto grid h-fit w-fit -rotate-6 place-items-center border-2 border-ink-red px-4 py-2 font-book text-lg tracking-[0.3em] text-ink-red [font-variant-caps:all-small-caps]">
+              In the press
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+
+  <script type="application/json" id="catalogue-config" set:html={JSON.stringify(config)}></script>
+  <script>
+    import { startCataloguePage } from '@lib/catalogue-page';
+    void startCataloguePage();
+  </script>
+</Base>

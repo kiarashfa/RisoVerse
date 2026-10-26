@@ -1,0 +1,107 @@
+---
+/*
+ * Scene inspector, for development only: one scene, its three boil variants side by
+ * side, at any print scale and seed. Production builds generate no pages here.
+ */
+import { getCollection } from 'astro:content';
+import Base from '@layouts/Base.astro';
+import { href } from '@lib/paths';
+
+export async function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  const movies = await getCollection('movies');
+  return movies.flatMap((m) => [
+    { params: { movie: m.id, scene: 'plate' }, props: { inks: m.data.inks, title: 'Catalogue plate' } },
+    ...m.data.scenes.map((s) => ({
+      params: { movie: m.id, scene: s.id },
+      props: { inks: m.data.inks, title: s.title },
+    })),
+  ]);
+}
+
+const { movie, scene } = Astro.params;
+const { inks, title } = Astro.props;
+const config = { movie, scene, inks };
+---
+
+<Base title={`Inspect · ${title}`} description="Scene inspector">
+  <div class="min-h-dvh bg-press p-4 font-sans text-sm text-paper">
+    <form class="mb-4 flex flex-wrap items-center gap-4">
+      <a class="underline" href={href(`movies/${movie}/`)}>
+        ← sheet
+      </a>
+      <strong>{title}</strong>
+      <label>
+        scale{' '}
+        <input
+          name="scale"
+          type="number"
+          step="0.5"
+          min="0.5"
+          max="6"
+          value="2"
+          class="w-16 text-ink-black"
+        />
+      </label>
+      <label>
+        seed <input name="seed" type="number" class="w-24 text-ink-black" placeholder="scene" />
+      </label>
+      <label>
+        <input name="boil" type="checkbox" /> boil only one panel
+      </label>
+      <button class="rounded bg-paper px-3 py-1 text-ink-black">Print</button>
+      <span id="stats"></span>
+    </form>
+    <div id="panels" class="flex flex-wrap items-start gap-4"></div>
+  </div>
+  <script type="application/json" id="inspect-config" set:html={JSON.stringify(config)}></script>
+  <script>
+    import { bakeScene } from '@engine/bake';
+    import { ScreenPool } from '@engine/ink/pool';
+    import type { InkSpec } from '@engine/ink/inks';
+    import { paperTile } from '@engine/ink/paper';
+    import { sceneExtent } from '@engine/scene';
+    import { loadMovie } from '@movies/registry';
+
+    const cfg = JSON.parse(document.getElementById('inspect-config')!.textContent!) as {
+      movie: string;
+      scene: string;
+      inks: InkSpec[];
+    };
+    const q = new URLSearchParams(location.search);
+    const scale = Number(q.get('scale') ?? 2);
+    const movie = await loadMovie(cfg.movie);
+    const base = cfg.scene === 'plate' ? movie.plate : movie.scenes.find((s) => s.id === cfg.scene)!;
+    const seed = q.get('seed') ? Number(q.get('seed')) : base.seed;
+    const def = { ...base, seed };
+    const form = document.querySelector('form')!;
+    (form.elements.namedItem('scale') as HTMLInputElement).value = String(scale);
+    (form.elements.namedItem('seed') as HTMLInputElement).value = String(seed);
+    const ext = sceneExtent(def);
+    const pool = new ScreenPool();
+    const t0 = performance.now();
+    const images = await bakeScene(def, ext.frameAt(0, 0), cfg.inks, scale, pool);
+    document.getElementById('stats')!.textContent =
+      `${images.length} variants · ${(performance.now() - t0).toFixed(0)} ms wall · ${pool.totalMs.toFixed(0)} ms screening`;
+    const tile = paperTile(Math.min(4, Math.max(1, Math.round(scale))));
+    const panels = q.get('boil') ? [images] : images.map((img) => [img]);
+    for (const [i, frames] of panels.entries()) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(ext.w * scale);
+      c.height = Math.ceil(ext.h * scale);
+      c.title = q.get('boil') ? 'boiling' : `variant ${'ABC'[i]}`;
+      document.getElementById('panels')!.append(c);
+      const ctx = c.getContext('2d')!;
+      let n = 0;
+      const draw = () => {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = ctx.createPattern(tile as CanvasImageSource, 'repeat')!;
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(frames[n++ % frames.length]!, 0, 0);
+      };
+      draw();
+      if (frames.length > 1) setInterval(draw, 333);
+    }
+  </script>
+</Base>

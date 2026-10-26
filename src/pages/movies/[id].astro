@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@layouts/Base.astro';
+import BackControl from '@components/BackControl.svelte';
+import ChapterCard from '@components/ChapterCard.svelte';
+import type { CardScene } from '@components/types';
+import { href } from '@lib/paths';
+import type { SheetPageConfig } from '@lib/sheet-page';
+import { validateMovie } from '@lib/validate';
+import { loadMovie } from '@movies/registry';
+
+export async function getStaticPaths() {
+  const movies = await getCollection('movies');
+  return movies.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const data = entry.data;
+validateMovie(entry.id, data, await loadMovie(entry.id));
+const { Content } = await render(entry);
+
+const scenes: CardScene[] = data.scenes.map((s, i) => ({
+  number: i + 1,
+  film: data.bands[s.band]!.title,
+  title: s.title,
+  ink: s.ink,
+  pull: s.pull,
+}));
+const config: SheetPageConfig = {
+  id: entry.id,
+  inks: data.inks,
+  bandInks: data.bands.map((b) => b.ink),
+  sceneBands: data.scenes.map((s) => s.band),
+  back: href(),
+};
+---
+
+<Base title={`${data.heading} · RisoVerse`} description={data.description}>
+  <canvas
+    id="sheet"
+    class="fixed inset-0 block h-dvh w-screen cursor-grab touch-none outline-none active:cursor-grabbing"
+    tabindex="0"
+    role="img"
+    aria-label={`${data.heading}: one printed sheet of ${scenes.length} isometric dioramas. Drag to pan, scroll or pinch to zoom, double-click a scene to fly to it, press 0 to fit the sheet, C to toggle the chapter card and Escape to go back.`}
+  ></canvas>
+
+  <h1 class="sr-only">{data.heading}</h1>
+  <section class="sr-only" aria-label="Scenes">
+    <ol>
+      {scenes.map((s) => (
+        <li>
+          {s.title} ({s.film}). {s.pull.kind === 'quote' ? `“${s.pull.text}” (${s.pull.by})` : s.pull.text}
+        </li>
+      ))}
+    </ol>
+    <Content />
+  </section>
+
+  <noscript>
+    <div class="fixed inset-0 grid place-items-center bg-paper p-8 font-book text-ink-black">
+      <div class="max-w-prose">
+        <h2 class="text-3xl">{data.heading}</h2>
+        <p class="mt-4">
+          This sheet is printed live in your browser, so it needs JavaScript. The scenes, in order:
+        </p>
+        <ol class="mt-4 list-decimal pl-6">
+          {scenes.map((s) => (
+            <li>{s.title}</li>
+          ))}
+        </ol>
+        <p class="mt-6">
+          <a class="underline" href={href()}>
+            Back to the catalogue
+          </a>
+        </p>
+      </div>
+    </div>
+  </noscript>
+
+  <BackControl client:load href={href()} palette={data.inks} />
+  <ChapterCard client:load scenes={scenes} palette={data.inks} />
+
+  <script type="application/json" id="sheet-config" set:html={JSON.stringify(config)}></script>
+  <script>
+    import { startSheetPage } from '@lib/sheet-page';
+    void startSheetPage();
+  </script>
+</Base>
