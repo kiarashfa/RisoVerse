@@ -23,7 +23,7 @@ type Stats = { scenesPrinted: number; sceneCount: number; tourPhase: string; foc
 const stats = (page: Page) =>
   page.evaluate(() => (window as unknown as { risoverse: { stats: Stats } }).risoverse.stats);
 
-test('landing lists the films and opens one', async ({ page }) => {
+test('landing lists the titles and opens one', async ({ page }) => {
   const problems = guard(page);
   await page.goto('./');
   await expect(page).toHaveTitle(/RisoVerse/);
@@ -31,13 +31,13 @@ test('landing lists the films and opens one', async ({ page }) => {
   await expect(plate).toBeVisible();
   await expect(page.getByText('In the press').first()).toBeVisible();
   await plate.click();
-  await page.waitForURL(/movies\/the-matrix\/$/);
+  await page.waitForURL(/titles\/the-matrix\/$/);
   expect(problems).toEqual([]);
 });
 
-test('movie page prints, tours, and goes back on Escape', async ({ page }) => {
+test('title page prints, tours, and goes back on Escape', async ({ page }) => {
   const problems = guard(page);
-  await page.goto('movies/the-matrix/');
+  await page.goto('titles/the-matrix/');
   await expect(page).toHaveTitle(/The Matrix, scene by scene/);
   await expect(page.getByRole('link', { name: 'Back to the catalogue' })).toBeVisible();
   await expect.poll(async () => (await stats(page)).scenesPrinted, { timeout: 30_000 }).toBeGreaterThan(0);
@@ -53,7 +53,7 @@ test('keyboard controls and reduced motion', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
   const problems = guard(page);
-  await page.goto('movies/the-matrix/');
+  await page.goto('titles/the-matrix/');
   await expect.poll(async () => (await stats(page)).scenesPrinted, { timeout: 30_000 }).toBe(19);
   await page.waitForTimeout(6000);
   expect((await stats(page)).tourPhase).toBe('off');

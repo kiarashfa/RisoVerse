@@ -2,16 +2,16 @@
 import { getCollection } from 'astro:content';
 import Base from '@layouts/Base.astro';
 import type { CatalogueConfig } from '@lib/catalogue-page';
-import { movieHref } from '@lib/paths';
+import { titleHref } from '@lib/paths';
 
-const films = (await getCollection('movies')).sort((a, b) => a.data.order - b.data.order);
+const titles = (await getCollection('titles')).sort((a, b) => a.data.order - b.data.order);
 /** Blank plates waiting for the next titles, so the sheet already reads as a list. */
 const RESERVED = 3;
 
-const sheetInks = films[0]?.data.inks ?? [];
+const sheetInks = titles[0]?.data.inks ?? [];
 const config: CatalogueConfig = {
   inks: sheetInks,
-  films: films.map((f) => ({ id: f.id, inks: f.data.inks })),
+  titles: titles.map((f) => ({ id: f.id, inks: f.data.inks })),
 };
 ---
 
@@ -38,22 +38,22 @@ const config: CatalogueConfig = {
     </header>
 
     <ol class="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14" aria-label="Films and series">
-      {films.map((film) => (
+      {titles.map((title) => (
         <li>
           <a
             class="plate group block p-6 text-ink-black no-underline outline-none sm:p-8"
-            href={movieHref(film.id)}
-            data-plate={film.id}
+            href={titleHref(title.id)}
+            data-plate={title.id}
           >
             <div class="aspect-[4/3] w-full" data-art aria-hidden="true" />
             <div class="printed mt-6">
-              <h2 class="font-book text-4xl leading-tight font-normal sm:text-5xl">{film.data.title}</h2>
+              <h2 class="font-book text-4xl leading-tight font-normal sm:text-5xl">{title.data.title}</h2>
               <p class="mt-2 flex flex-wrap items-center gap-x-4 font-book text-base tracking-[0.16em] [font-variant-caps:all-small-caps]">
-                <span>{film.data.years}</span>
-                <span>{film.data.scenes.length} scenes</span>
+                <span>{title.data.years}</span>
+                <span>{title.data.scenes.length} scenes</span>
                 <span class="inline-block h-4 w-40" data-swatches aria-hidden="true" />
               </p>
-              <p class="sr-only">{film.data.description}</p>
+              <p class="sr-only">{title.data.description}</p>
             </div>
           </a>
         </li>

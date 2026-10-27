@@ -1,11 +1,11 @@
 import type { InkSpec } from '@engine/ink/inks';
 import { Catalogue, type CataloguePlate } from '@engine/viewer/catalogue';
-import { loadMovie } from '@movies/registry';
+import { loadTitle } from '@titles/registry';
 
 export interface CatalogueConfig {
   /** Inks for the sheet's own registration marks and colour bar. */
   inks: InkSpec[];
-  films: { id: string; inks: InkSpec[] }[];
+  titles: { id: string; inks: InkSpec[] }[];
 }
 
 /** Boots the landing-page catalogue from the JSON config the page embeds. */
@@ -20,9 +20,9 @@ export async function startCataloguePage(): Promise<void> {
     const id = node.dataset.plate ?? '';
     const art = node.querySelector<HTMLElement>('[data-art]') ?? node;
     const swatches = node.querySelector<HTMLElement>('[data-swatches]');
-    const film = config.films.find((f) => f.id === id);
-    const scene = film ? (await loadMovie(id)).plate : null;
-    plates.push({ el: node, art, swatches, palette: film?.inks ?? null, scene });
+    const title = config.titles.find((f) => f.id === id);
+    const scene = title ? (await loadTitle(id)).plate : null;
+    plates.push({ el: node, art, swatches, palette: title?.inks ?? null, scene });
   }
   const catalogue = new Catalogue({
     canvas,

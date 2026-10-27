@@ -1,5 +1,5 @@
 import { clamp01 } from '../math';
-import { polyPath, type Pt } from '../geom';
+import { polyPath, type Pt, type Rect } from '../geom';
 import { strokeOutline, wobble, type StrokeOptions } from '../line/stroke';
 import { hexToRgb, misregOf, type InkId, type Palette, type Tones } from './inks';
 import type { ScreenJob } from './screen';
@@ -14,6 +14,8 @@ export interface PrintOptions {
   /** Sheet-unit origin of this surface, so tiles share one screen and one paper. */
   ox?: number;
   oy?: number;
+  /** Also record everything painted, ink or paper, as a mask for cutting out sprites. */
+  cover?: boolean;
 }
 
 export interface FillOptions {
@@ -44,12 +46,14 @@ export class Print {
   /** The key ink (printed last, carries the linework): the palette's final entry. */
   readonly key: InkId;
   private readonly planes = new Map<InkId, Planes>();
+  /** Union of every mark made, when the surface records coverage. */
+  readonly cover: AnyContext2D | null;
 
   constructor(
     readonly w: number,
     readonly h: number,
     palette: Palette,
-    { scale = 2, cell = 2.8, seed = 1, ox = 0, oy = 0 }: PrintOptions = {},
+    { scale = 2, cell = 2.8, seed = 1, ox = 0, oy = 0, cover = false }: PrintOptions = {},
   ) {
     if (!palette.length) throw new Error('Print needs at least one ink');
     this.palette = palette;
@@ -62,6 +66,13 @@ export class Print {
     this.pw = Math.ceil(w * scale);
     this.ph = Math.ceil(h * scale);
     for (const ink of palette) this.planes.set(ink.id, { tone: this.plane(), line: this.plane() });
+    this.cover = cover ? this.plane() : null;
+  }
+
+  private covered(path: Path2D, rule: CanvasFillRule = 'nonzero'): void {
+    if (!this.cover) return;
+    this.cover.fillStyle = '#000';
+    this.cover.fill(path, rule);
   }
 
   private plane(): AnyContext2D {
@@ -80,6 +91,7 @@ export class Print {
   /** Fills a shape with a tone per ink. */
   fill(path: Path2D, tones: Tones, { knockout = true, rule = 'nonzero' }: FillOptions = {}): void {
     if (knockout) this.erase(path, rule);
+    else this.covered(path, rule);
     for (const id in tones) {
       const t = tones[id];
       const p = this.planes.get(id);
@@ -102,6 +114,7 @@ export class Print {
       ctx.fill(path, rule);
       ctx.globalCompositeOperation = 'source-over';
     });
+    this.covered(path, rule);
   }
 
   /** Solid, unscreened ink: linework and fine marks. */
@@ -111,6 +124,7 @@ export class Print {
     p.line.globalCompositeOperation = 'source-over';
     p.line.fillStyle = `rgba(0,0,0,${alpha})`;
     p.line.fill(path);
+    this.covered(path);
   }
 
   /** Printed on every drum, as registration marks are, so misregistration shows on it. */
@@ -123,10 +137,13 @@ export class Print {
       ctx.save();
       ctx.clip(path, rule);
     });
+    this.cover?.save();
+    this.cover?.clip(path, rule);
     try {
       draw();
     } finally {
       this.each((ctx) => ctx.restore());
+      this.cover?.restore();
     }
   }
 
@@ -147,6 +164,30 @@ export class Print {
     if (outline > 0)
       this.stroke(edge, { w: outline, seed: seed + 1, amp: 0.25, closed: true, taper: 0 }, ink);
     return edge;
+  }
+
+  /**
+   * The sheet-unit bounds of everything painted so far, from the coverage mask, or null
+   * when nothing was. Needs `cover`.
+   */
+  coverBounds(): Rect | null {
+    if (!this.cover) return null;
+    const { data } = this.cover.getImageData(0, 0, this.pw, this.ph);
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = 0; y < this.ph; y++)
+      for (let x = 0; x < this.pw; x++) {
+        if (data[(y * this.pw + x) * 4 + 3]! < 8) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    if (x1 < 0) return null;
+    const k = 1 / this.scale;
+    return { x: this.ox + x0 * k, y: this.oy + y0 * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k };
   }
 
   /** Reads the planes out as a screening job. */

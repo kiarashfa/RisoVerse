@@ -1,4 +1,11 @@
-import { bakeActor, bakeFurniture, bakeScene, BOIL_VARIANTS, type ActorSprites, type Sprite } from '../bake';
+import {
+  bakeFurniture,
+  bakeMotion,
+  bakeScene,
+  BOIL_VARIANTS,
+  type MotionSprites,
+  type Sprite,
+} from '../bake';
 import { Camera, type View } from '../camera/camera';
 import { rectsIntersect, type Rect } from '../geom';
 import type { InkId, Palette } from '../ink/inks';
@@ -11,7 +18,7 @@ import { layoutSheet, type SheetLayout } from '../sheet/layout';
 import { Tour } from '../tour/tour';
 import type { SceneDef } from '../types';
 import { attachInput } from './input';
-import { viewerState } from './state';
+import { viewerActions, viewerState } from './state';
 
 export interface SheetScene {
   def: SceneDef;
@@ -39,9 +46,15 @@ interface SceneSlot {
   overview: CanvasImageSource[] | null;
   detail: { scale: number; images: CanvasImageSource[] } | null;
   detailPending: number;
-  actors: ActorSprites[];
-  actorsScale: number;
+  /** Baked moving layers: the poster until the full loop has been baked. */
+  motion: MotionSprites[];
+  /** The loop is baked (or being baked) at this scale; 0 while only the poster exists. */
+  motionScale: number;
   revealAt: number;
+  /** Seconds added to the clock, so rooms are at different points of their loops. */
+  phase: number;
+  /** The loop restarts the moment it is baked, so a toured room never misses its opening. */
+  restartOnBake: boolean;
 }
 
 export interface ViewerStats {
@@ -61,10 +74,15 @@ export interface ViewerStats {
 }
 
 const REVEAL_MS = 900;
+/** Moving layers stop refining here: they are small and there are many frames. */
+const MAX_MOTION_SCALE = 2;
+/** Rooms that keep their full loop baked while out of view. */
+const MOTION_KEEP = 3;
 const SETTLE_MS = 220;
+const FLIGHT_MS = 1700;
 
 /**
- * The movie-page canvas program. It owns the render loop, the camera and the bake
+ * The title-page canvas program. It owns the render loop, the camera and the bake
  * queue; the page chrome only sees `viewerState`.
  */
 export class SheetViewer {
@@ -91,6 +109,8 @@ export class SheetViewer {
   private lastMove = 0;
   private settledChecked = false;
   private detach: () => void = () => {};
+  private motionQueue: { slot: SceneSlot; scale: number }[] = [];
+  private motionBusy = false;
   private readonly started = performance.now();
   private printDoneAt: number | null = null;
   private frameTimes: number[] = [];
@@ -124,13 +144,25 @@ export class SheetViewer {
         overview: null,
         detail: null,
         detailPending: 0,
-        actors: [],
-        actorsScale: 0,
+        motion: [],
+        motionScale: 0,
         revealAt: Infinity,
+        // Golden-ratio steps spread the rooms evenly over their own loop lengths.
+        restartOnBake: false,
+        phase: ((i * 0.618034) % 1) * (opts.scenes[i]!.def.loop ?? 0),
       };
     });
     this.furnitureTiles = this.buildFurniture(opts.bandInks);
-    this.tour = new Tour({ count: this.slots.length, enabled: !this.reduced }, performance.now());
+    this.tour = new Tour(
+      { count: this.slots.length, enabled: !this.reduced, hold: (i) => this.holdFor(i) },
+      performance.now(),
+    );
+  }
+
+  /** Long enough to watch a room's loop twice from its start; still rooms get a short look. */
+  private holdFor(i: number): number {
+    const slot = this.slots[i]!;
+    return slot.def.motion?.length ? Math.max(7000, (slot.def.loop ?? 0) * 2000) : 7000;
   }
 
   private buildFurniture(bandInks: readonly InkId[]): FurnitureTile[] {
@@ -164,6 +196,9 @@ export class SheetViewer {
       key: (e) => this.onKey(e),
       touched: () => this.interrupt(),
     });
+    viewerActions.prev = () => this.step(-1);
+    viewerActions.next = () => this.step(1);
+    viewerActions.toggle = () => this.toggleTour();
     void this.printAll();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -173,6 +208,7 @@ export class SheetViewer {
     cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.onResize);
     this.detach();
+    viewerActions.prev = viewerActions.next = viewerActions.toggle = () => {};
     this.pool.dispose();
   }
 
@@ -209,7 +245,7 @@ export class SheetViewer {
         slot.overview = await bakeScene(slot.def, slot.frame, this.palette, this.overviewScale, this.pool);
         slot.revealAt = this.reduced ? 0 : performance.now();
         this.dirty = true;
-        await this.bakeActors(slot, this.overviewScale);
+        await this.bakePoster(slot);
       }
     };
     await Promise.all([work(), work()]);
@@ -218,16 +254,76 @@ export class SheetViewer {
     viewerState.update((s) => ({ ...s, printed: true }));
   }
 
-  private async bakeActors(slot: SceneSlot, scale: number): Promise<void> {
-    const actors = slot.def.actors ?? [];
-    if (!actors.length) return;
-    const baked: ActorSprites[] = [];
-    for (const a of actors)
-      baked.push(await bakeActor(a, slot.def, slot.frame, this.palette, scale, this.pool));
-    if (scale >= slot.actorsScale) {
-      slot.actors = baked;
-      slot.actorsScale = scale;
+  /** Prints the poster moment of every moving layer, so each room reads complete at once. */
+  private async bakePoster(slot: SceneSlot): Promise<void> {
+    const layers = slot.def.motion ?? [];
+    if (!layers.length) return;
+    const baked: MotionSprites[] = [];
+    for (const [i, layer] of layers.entries())
+      baked.push(
+        await bakeMotion(layer, i, slot.def, slot.frame, this.palette, this.overviewScale, this.pool, {
+          poster: true,
+        }),
+      );
+    if (!slot.motionScale) {
+      slot.motion = baked;
       this.dirty = true;
+    }
+  }
+
+  /**
+   * Bakes the full loop of the rooms the camera is looking at, one room at a time so the
+   * workers stay free for the static print. Rooms that leave the view fall back to their
+   * poster to keep memory bounded.
+   */
+  private requestMotion(): void {
+    if (this.reduced) return;
+    const vis = this.camera.visible();
+    const devicePx = this.camera.view.zoom * this.dpr;
+    const scale = clamp(Math.round(devicePx * 2) / 2, this.overviewScale, MAX_MOTION_SCALE);
+    for (const slot of this.slots) {
+      if (!slot.def.motion?.length || !slot.overview) continue;
+      const shown = rectsIntersect(slot.rect, vis);
+      const fit = this.camera.fitView(slot.rect, 0.08).zoom;
+      if (!shown || this.camera.view.zoom < fit * 0.35) continue;
+      if (slot.motionScale >= scale) continue;
+      if (this.motionQueue.some((q) => q.slot === slot && q.scale >= scale)) continue;
+      this.motionQueue.push({ slot, scale });
+    }
+    void this.pumpMotion();
+  }
+
+  private async pumpMotion(): Promise<void> {
+    if (this.motionBusy) return;
+    this.motionBusy = true;
+    try {
+      for (let job = this.motionQueue.shift(); job && !this.destroyed; job = this.motionQueue.shift()) {
+        const { slot, scale } = job;
+        if (slot.motionScale >= scale) continue;
+        const baked: MotionSprites[] = [];
+        for (const [i, layer] of (slot.def.motion ?? []).entries())
+          baked.push(await bakeMotion(layer, i, slot.def, slot.frame, this.palette, scale, this.pool));
+        if (this.destroyed) return;
+        slot.motion = baked;
+        slot.motionScale = scale;
+        if (slot.restartOnBake) {
+          slot.restartOnBake = false;
+          slot.phase = -performance.now() / 1000;
+        }
+        this.dirty = true;
+        this.evictMotion(slot);
+      }
+    } finally {
+      this.motionBusy = false;
+    }
+  }
+
+  private evictMotion(keep: SceneSlot): void {
+    const vis = this.camera.visible();
+    const live = this.slots.filter((s) => s.motionScale && s !== keep && !rectsIntersect(s.rect, vis));
+    for (const s of live.slice(0, Math.max(0, live.length - MOTION_KEEP + 1))) {
+      s.motionScale = 0;
+      void this.bakePoster(s);
     }
   }
 
@@ -248,7 +344,6 @@ export class SheetViewer {
         if (!slot.detail || slot.detail.scale < want) slot.detail = { scale: want, images };
         this.dirty = true;
         this.evictDetail(slot);
-        await this.bakeActors(slot, want);
       })();
     }
   }
@@ -279,6 +374,40 @@ export class SheetViewer {
     this.setFocus(null);
   }
 
+  /** Previous or next room from wherever the camera is; keeps autoplay on or off as it was. */
+  private step(dir: 1 | -1): void {
+    const now = performance.now();
+    const at = this.tour.auto ? this.tour.index : (this.framedScene() ?? this.nearestScene() ?? -1);
+    this.camera.stop();
+    this.runTour(this.tour.go(at < 0 ? (dir > 0 ? -1 : 0) : at, dir, now));
+  }
+
+  private toggleTour(): void {
+    const now = performance.now();
+    if (this.tour.auto) {
+      this.tour.pause(now);
+      this.syncState();
+      return;
+    }
+    const at = this.framedScene() ?? this.nearestScene();
+    if (at !== null) this.tour.index = at;
+    this.camera.stop();
+    this.runTour(this.tour.play(now));
+  }
+
+  private runTour(cmd: ReturnType<Tour['update']>): void {
+    if (cmd.type !== 'fly') return;
+    // Each room starts its story as the camera arrives, so a tour visit always sees the whole loop.
+    const slot = this.slots[cmd.index]!;
+    if (slot.motionScale) slot.phase = -(performance.now() + FLIGHT_MS) / 1000;
+    else slot.restartOnBake = true;
+    this.flyTo(this.sceneView(cmd.index));
+  }
+
+  private syncState(): void {
+    viewerState.update((s) => ({ ...s, touring: this.tour.auto && this.tour.phase !== 'off' }));
+  }
+
   private sceneView(i: number): View {
     const r = this.slots[i]!.rect;
     return this.camera.fitView(r, 0.08);
@@ -286,7 +415,7 @@ export class SheetViewer {
 
   private flyTo(view: View): void {
     const now = performance.now();
-    this.camera.flyTo(view, now, this.reduced ? 1 : 1700);
+    this.camera.flyTo(view, now, this.reduced ? 1 : FLIGHT_MS);
     this.moved();
     this.setFocus(null);
   }
@@ -335,6 +464,15 @@ export class SheetViewer {
         this.interrupt();
         this.flyTo(this.camera.fitView(this.sheetRect(), 0.02));
         break;
+      case ' ':
+        this.toggleTour();
+        break;
+      case 'PageDown':
+        this.step(1);
+        break;
+      case 'PageUp':
+        this.step(-1);
+        break;
       case 'c':
       case 'C':
         viewerState.update((s) => ({ ...s, cardOpen: !s.cardOpen }));
@@ -381,7 +519,7 @@ export class SheetViewer {
     viewerState.update((s) => ({
       ...s,
       focus: f,
-      touring: this.tour.phase === 'flying' || this.tour.phase === 'holding',
+      touring: this.tour.auto && this.tour.phase !== 'off',
     }));
   }
 
@@ -421,12 +559,13 @@ export class SheetViewer {
     if (wasFlying && !this.camera.flying) this.tour.arrived(now);
 
     const cmd = this.tour.update(now);
-    if (cmd.type === 'fly') this.flyTo(this.sceneView(cmd.index));
+    this.runTour(cmd);
 
     if (!this.settledChecked && !this.camera.flying && now - this.lastMove > SETTLE_MS) {
       this.settledChecked = true;
       this.setFocus(this.framedScene());
       this.requestDetail();
+      this.requestMotion();
     }
 
     const boil = this.reduced ? 0 : Math.floor(now / 333) % BOIL_VARIANTS;
@@ -434,7 +573,7 @@ export class SheetViewer {
     const vis = this.camera.visible();
     const visible = this.slots.filter((s) => rectsIntersect(s.rect, vis));
     if (boil !== this.lastBoil && visible.some((s) => s.overview)) this.dirty = true;
-    if (actorTick !== this.lastActorTick && visible.some((s) => s.actors.length)) this.dirty = true;
+    if (actorTick !== this.lastActorTick && visible.some((s) => s.motion.length)) this.dirty = true;
     if (visible.some((s) => now - s.revealAt < REVEAL_MS)) this.dirty = true;
     if (!this.dirty) return;
     this.dirty = false;
@@ -492,13 +631,19 @@ export class SheetViewer {
       } else ctx.drawImage(img, r.x, r.y, r.w, r.h);
     }
     ctx.globalCompositeOperation = 'source-over';
-    const tick = Math.floor(now / 83);
+    const secs = now / 1000;
     for (const slot of visible) {
       if (now - slot.revealAt < REVEAL_MS) continue;
-      for (const a of slot.actors) {
-        const step = a.fps === 12 ? tick : Math.floor(now / 333);
-        const fr = a.frames[this.reduced ? 0 : step % a.frames.length]!;
-        ctx.drawImage(fr.image, fr.rect.x, fr.rect.y, fr.rect.w, fr.rect.h);
+      const clock = secs + slot.phase;
+      for (const layer of slot.motion) {
+        const n = layer.frames.length;
+        const step = this.reduced
+          ? 0
+          : layer.fps === 3
+            ? Math.floor(now / 333)
+            : Math.floor(clock * layer.fps);
+        const fr = layer.frames[step % n];
+        if (fr) ctx.drawImage(fr.image, fr.rect.x, fr.rect.y, fr.rect.w, fr.rect.h);
       }
     }
   }

@@ -6,17 +6,17 @@ import ChapterCard from '@components/ChapterCard.svelte';
 import type { CardScene } from '@components/types';
 import { href } from '@lib/paths';
 import type { SheetPageConfig } from '@lib/sheet-page';
-import { validateMovie } from '@lib/validate';
-import { loadMovie } from '@movies/registry';
+import { validateTitle } from '@lib/validate';
+import { loadTitle } from '@titles/registry';
 
 export async function getStaticPaths() {
-  const movies = await getCollection('movies');
-  return movies.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const entries = await getCollection('titles');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
 const data = entry.data;
-validateMovie(entry.id, data, await loadMovie(entry.id));
+validateTitle(entry.id, data, await loadTitle(entry.id));
 const { Content } = await render(entry);
 
 const scenes: CardScene[] = data.scenes.map((s, i) => ({

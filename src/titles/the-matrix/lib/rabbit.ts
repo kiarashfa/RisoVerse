@@ -32,18 +32,22 @@ export function rabbitPoints(x: number, y: number, size: number, flip = false): 
 
 /**
  * Prints the white rabbit as bare paper: white is the absence of ink. `size` is in
- * sheet units; small rabbits only resolve when zoomed in.
+ * sheet units; small rabbits only resolve when zoomed in. On pale ground (skin, paper)
+ * an outline in the key ink keeps the white shape visible, like a tattoo or a drawing.
  */
 export function whiteRabbit(
   print: Print,
   x: number,
   y: number,
   size: number,
-  { flip = false, seed = 1 } = {},
+  { flip = false, seed = 1, outline = 0 } = {},
 ): void {
-  print.erase(
-    polyPath(
-      wobble(rabbitPoints(x, y, size, flip), { amp: size * 0.012, seed, step: Math.max(0.3, size / 30) }),
-    ),
-  );
+  const edge = wobble(rabbitPoints(x, y, size, flip), {
+    amp: size * 0.012,
+    seed,
+    step: Math.max(0.3, size / 30),
+  });
+  print.erase(polyPath(edge));
+  if (outline > 0)
+    print.stroke(edge, { w: outline, seed: seed + 1, amp: 0, closed: true, taper: 0, step: size / 30 });
 }

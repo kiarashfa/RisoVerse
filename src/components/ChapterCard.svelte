@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import type { InkSpec } from '@engine/ink/inks';
-  import { printCardStock, printOrnament } from '@engine/viewer/chrome';
-  import { viewerState } from '@engine/viewer/state';
+  import { printCardStock, printOrnament, printTransport, type TransportGlyph } from '@engine/viewer/chrome';
+  import { viewerActions, viewerState } from '@engine/viewer/state';
   import { roman } from '@engine/math';
   import type { CardScene } from './types';
 
@@ -15,6 +15,10 @@
   let stock: HTMLCanvasElement | undefined = $state();
   let ornament: HTMLCanvasElement | undefined = $state();
   let announcement = $state('');
+  let touring = $state(true);
+  let prevBtn: HTMLCanvasElement | undefined = $state();
+  let toggleBtn: HTMLCanvasElement | undefined = $state();
+  let nextBtn: HTMLCanvasElement | undefined = $state();
 
   const visible = $derived(focus !== null && open);
   const scene = $derived(shown === null ? null : scenes[shown]);
@@ -25,6 +29,7 @@
     viewerState.subscribe((s) => {
       focus = s.focus;
       open = s.cardOpen;
+      touring = s.touring;
       if (s.focus !== null) {
         shown = s.focus;
         const sc = scenes[s.focus];
@@ -32,6 +37,18 @@
       }
     }),
   );
+
+  const printButton = (c: HTMLCanvasElement | undefined, glyph: TransportGlyph, accent: InkSpec) =>
+    c && printTransport(c, glyph, 34, key, accent, Math.min(3, window.devicePixelRatio || 1));
+
+  $effect(() => {
+    const sc = scene;
+    if (!sc) return;
+    const accent = inkOf(sc.ink);
+    printButton(prevBtn, 'prev', accent);
+    printButton(nextBtn, 'next', accent);
+    printButton(toggleBtn, touring ? 'pause' : 'play', accent);
+  });
 
   // Reprint the stock whenever the scene (and so the accent ink or the card size) changes.
   $effect(() => {
@@ -75,6 +92,32 @@
       {:else}
         <p class="pull"><span class="drop">{scene.pull.text.charAt(0)}</span>{scene.pull.text.slice(1)}</p>
       {/if}
+      <div class="transport">
+        <button
+          type="button"
+          aria-label="Previous scene"
+          title="Previous scene (Page Up)"
+          onclick={() => viewerActions.prev()}
+        >
+          <canvas bind:this={prevBtn} aria-hidden="true"></canvas>
+        </button>
+        <button
+          type="button"
+          aria-label={touring ? 'Pause the tour' : 'Play the tour'}
+          title={touring ? 'Pause (Space)' : 'Play (Space)'}
+          onclick={() => viewerActions.toggle()}
+        >
+          <canvas bind:this={toggleBtn} aria-hidden="true"></canvas>
+        </button>
+        <button
+          type="button"
+          aria-label="Next scene"
+          title="Next scene (Page Down)"
+          onclick={() => viewerActions.next()}
+        >
+          <canvas bind:this={nextBtn} aria-hidden="true"></canvas>
+        </button>
+      </div>
     </div>
   {/if}
 </section>
@@ -153,6 +196,34 @@
     top: 0;
     font-style: normal;
     color: var(--accent);
+  }
+  .transport {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    pointer-events: auto;
+  }
+  .transport button {
+    all: unset;
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 200ms var(--ease-press);
+  }
+  .transport button:hover {
+    transform: rotate(-6deg) scale(1.08);
+  }
+  .transport button:focus-visible {
+    outline: 2px dashed var(--color-ink-black);
+    outline-offset: 3px;
+  }
+  .transport canvas {
+    display: block;
+    width: 34px;
+    height: 34px;
   }
   .attr {
     display: block;

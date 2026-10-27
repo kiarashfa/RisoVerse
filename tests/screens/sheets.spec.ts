@@ -13,7 +13,7 @@ test('catalogue sheet', async ({ page }) => {
 });
 
 test('the matrix sheet, fitted', async ({ page }) => {
-  await page.goto('movies/the-matrix/');
+  await page.goto('titles/the-matrix/');
   await expect
     .poll(
       () =>

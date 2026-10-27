@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@engine': src('engine'),
-      '@movies': src('movies'),
+      '@titles': src('titles'),
       '@components': src('components'),
       '@lib': src('lib'),
     },

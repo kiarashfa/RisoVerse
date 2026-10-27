@@ -28,8 +28,16 @@ const ink = z.object({
   angle: z.number().min(0).max(90),
 });
 
-const movies = defineCollection({
-  loader: glob({ base: './src/content/movies', pattern: '*.mdx' }),
+/**
+ * Every title is told in a bounded number of rooms, its important scenes, with no
+ * seasons or other splits. Six is the fewest that still reads as a sheet rather than a
+ * single picture; twenty-four is about where one sheet stops being explorable on a phone.
+ */
+const MIN_ROOMS = 6;
+const MAX_ROOMS = 24;
+
+const titles = defineCollection({
+  loader: glob({ base: './src/content/titles', pattern: '*.mdx' }),
   schema: z
     .object({
       title: z.string(),
@@ -41,21 +49,30 @@ const movies = defineCollection({
       order: z.number().int(),
       /** Inks in print order; the last is the key ink that carries the linework. */
       inks: z.array(ink).min(2).max(4),
-      /** One band per film in a series, in order, each with its dominant ink. */
-      bands: z.array(z.object({ title: z.string(), year: z.number().int(), ink: z.string() })).min(1),
+      /**
+       * Optional rows on the sheet, in order, each with its dominant ink: one per film
+       * of a trilogy, say. Without bands a title prints as a single band named after it.
+       */
+      bands: z
+        .array(z.object({ title: z.string(), year: z.number().int().optional(), ink: z.string() }))
+        .min(1)
+        .optional(),
+      /** The title's rooms, in story order. */
       scenes: z
         .array(
           z.object({
             id: z.string().regex(/^[a-z0-9-]+$/),
             title: z.string(),
-            band: z.number().int().min(0),
+            band: z.number().int().min(0).default(0),
             /** The chapter card's accent ink. */
             ink: z.string(),
             pull,
           }),
         )
-        .min(1),
+        .min(MIN_ROOMS)
+        .max(MAX_ROOMS),
     })
+    .transform((m) => ({ ...m, bands: m.bands ?? [{ title: m.title, ink: m.inks[0]!.id }] }))
     .superRefine((m, ctx) => {
       const inkIds = new Set(m.inks.map((i) => i.id));
       m.bands.forEach((b, i) => {
@@ -79,4 +96,4 @@ const movies = defineCollection({
     }),
 });
 
-export const collections = { movies };
+export const collections = { titles };

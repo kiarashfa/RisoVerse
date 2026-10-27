@@ -5,12 +5,9 @@ import { Print } from './ink/print';
 import type { ScreenPool } from './ink/pool';
 import type { ScreenOutput } from './ink/screen';
 import { context2d, createCanvas, type AnyCanvas } from './ink/surface';
-import { Iso, type V3 } from './iso/iso';
-import { drawFigure, figureBounds, place } from './figure/draw';
-import { pose as fullPose, sampleClip } from './figure/skeleton';
 import { makeKit, type SceneFrame } from './scene';
 import type { FurnitureTile } from './sheet/furniture';
-import type { ActorDef, SceneDef } from './types';
+import type { MotionDef, SceneDef } from './types';
 
 export const BOIL_VARIANTS = 3;
 
@@ -92,127 +89,102 @@ export async function bakeSceneLayers(
   );
 }
 
-/** A sprite frame: an opaque, paper-backed cut-out of a figure at a sheet position. */
+/** A sprite frame: an opaque, paper-backed cut-out at a sheet position. */
 export interface Sprite {
   rect: Rect;
   image: CanvasImageSource;
 }
 
-export interface ActorSprites {
-  frames: Sprite[];
+/** The baked frames of one moving layer. A null frame paints nothing. */
+export interface MotionSprites {
+  frames: (Sprite | null)[];
+  /** Frames per second; boiling-only layers cycle three frames at 3. */
   fps: number;
+  scale: number;
 }
 
-function pathPoint(path: readonly V3[], u: number, mode: 'loop' | 'pingpong'): { at: V3; dir: V3 } {
-  const pts = mode === 'loop' ? [...path, path[0]!] : path;
-  const lens: number[] = [];
-  let total = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i]!;
-    const b = pts[i + 1]!;
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-    lens.push(l);
-    total += l;
-  }
-  let t = ((u % 1) + 1) % 1;
-  let reverse = false;
-  if (mode === 'pingpong') {
-    t *= 2;
-    if (t > 1) {
-      t = 2 - t;
-      reverse = true;
-    }
-  }
-  let d = t * total;
-  for (let i = 0; i < lens.length; i++) {
-    const l = lens[i]!;
-    if (d <= l || i === lens.length - 1) {
-      const a = pts[i]!;
-      const b = pts[i + 1]!;
-      const k = l ? Math.min(1, d / l) : 0;
-      const dir: V3 = reverse ? [a[0] - b[0], a[1] - b[1], 0] : [b[0] - a[0], b[1] - a[1], 0];
-      return { at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], dir };
-    }
-    d -= l;
-  }
-  return { at: path[0]!, dir: [0, 1, 0] };
-}
+/** Scale of the cheap first pass that finds what a frame covers. */
+const PROBE_SCALE = 0.25;
+/** Screening batch: bounds the pixel buffers held in flight. */
+const BATCH = 12;
 
 /**
- * Bakes an actor's frames as knock-out sprites. Moving actors animate at 12 fps on a
- * shared clock; standing ones cycle three boil frames at 3 Hz. Each frame is baked at its
- * exact sheet position so its dots line up with the room's screen.
+ * Bakes a moving layer. Each frame is drawn twice: once small, to find the area it
+ * covers, then at full scale on a print just that size, so a figure crossing a big room
+ * costs a figure-sized sprite. Frames are baked at their sheet position, which keeps their
+ * dots aligned with the set's screen. With `poster`, only the scene's poster moment is
+ * baked, as three boil frames.
  */
-export async function bakeActor(
-  actor: ActorDef,
+export async function bakeMotion(
+  layer: MotionDef,
+  index: number,
   def: SceneDef,
   frame: SceneFrame,
   palette: Palette,
   scale: number,
   pool: ScreenPool,
-): Promise<ActorSprites> {
-  const moving = actor.path.length > 1 && (actor.period ?? 0) > 0;
-  const fps = moving || actor.clip.keys.length > 1 ? 12 : 3;
-  const seconds = moving ? actor.period! : actor.clip.keys.length > 1 ? actor.cycle : 1;
-  const count = Math.max(BOIL_VARIANTS, Math.min(48, Math.round(seconds * fps)));
-  const iso = new Iso(frame.k, frame.origin[0], frame.origin[1]);
-  const prints: { print: Print; silhouette: Path2D; rect: Rect }[] = [];
-  for (let f = 0; f < count; f++) {
-    const time = f / fps;
-    const p = sampleClip(actor.clip, time / actor.cycle);
-    let at = actor.path[0]!;
-    let yaw = actor.yaw ?? 0;
-    if (moving) {
-      const pp = pathPoint(actor.path, time / actor.period!, actor.mode ?? 'loop');
-      at = pp.at;
-      // Facing follows the direction of travel; an unrotated figure faces +y.
-      yaw = Math.atan2(-pp.dir[0], pp.dir[1]);
+  { poster = false } = {},
+): Promise<MotionSprites> {
+  const period = layer.period ?? def.loop ?? 1;
+  const moving = (layer.fps ?? 12) > 0 && !poster;
+  const fps = moving ? (layer.fps ?? 12) : 3;
+  const count = moving ? Math.max(BOIL_VARIANTS, Math.round(period * fps)) : BOIL_VARIANTS;
+  const posterT = (def.poster ?? 0) % period;
+  const frames: (Sprite | null)[] = [];
+  let batch: { print: Print; slot: number }[] = [];
+  const flush = async () => {
+    if (!batch.length) return;
+    const outs = await pool.screen(
+      batch.map((b) => b.print.toJob()),
+      'merged',
+    );
+    for (let i = 0; i < batch.length; i++) {
+      const { print, slot } = batch[i]!;
+      const ink = await toImage(merged(outs[i]!), print.pw, print.ph);
+      frames[slot] = {
+        rect: { x: print.ox, y: print.oy, w: print.w, h: print.h },
+        image: cutOut(ink, print, scale),
+      };
     }
-    const posed = fullPose({ ...p, yaw: p.yaw + yaw });
-    const b = figureBounds(place(iso, at, posed, actor.look), 4);
-    const ox = Math.floor(b.x * scale) / scale;
-    const oy = Math.floor(b.y * scale) / scale;
-    const print = new Print(b.w + (b.x - ox) + 1, b.h + (b.y - oy) + 1, palette, {
-      scale,
-      seed: def.seed,
-      ox,
-      oy,
+    batch = [];
+  };
+  for (let f = 0; f < count; f++) {
+    const t = moving ? f / fps : posterT;
+    const variant = f % BOIL_VARIANTS;
+    const probe = makeKit(def, frame, palette, variant, PROBE_SCALE, { cover: true, stream: index + 1 });
+    layer.draw(probe, t);
+    const b = probe.print.coverBounds();
+    frames.push(null);
+    if (!b) continue;
+    const pad = 3;
+    const x0 = Math.max(frame.rect.x, Math.floor((b.x - pad) * scale) / scale);
+    const y0 = Math.max(frame.rect.y, Math.floor((b.y - pad) * scale) / scale);
+    const x1 = Math.min(frame.rect.x + frame.rect.w, b.x + b.w + pad);
+    const y1 = Math.min(frame.rect.y + frame.rect.h, b.y + b.h + pad);
+    const kit = makeKit(def, frame, palette, variant, scale, {
+      rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
+      cover: true,
+      stream: index + 1,
     });
-    const silhouette = drawFigure(print, iso, at, posed, actor.look, {
-      seed: def.seed + (f % BOIL_VARIANTS) * 17 + f * 3,
-    });
-    prints.push({ print, silhouette, rect: { x: ox, y: oy, w: print.w, h: print.h } });
-    if (f % 6 === 5) await yieldToFrame();
+    layer.draw(kit, t);
+    batch.push({ print: kit.print, slot: f });
+    if (batch.length >= BATCH) await flush();
+    else if (f % 4 === 3) await yieldToFrame();
   }
-  const outs = await pool.screen(
-    prints.map((p) => p.print.toJob()),
-    'merged',
-  );
-  const frames: Sprite[] = [];
-  for (let i = 0; i < prints.length; i++) {
-    const { print, silhouette, rect } = prints[i]!;
-    const ink = await toImage(merged(outs[i]!), print.pw, print.ph);
-    frames.push({ rect, image: cutOut(ink, silhouette, print, scale) });
-  }
-  return { frames, fps };
+  await flush();
+  return { frames, fps, scale };
 }
 
-/** Paper under the figure, inks multiplied on top, everything outside the silhouette cleared. */
-function cutOut(ink: CanvasImageSource, silhouette: Path2D, print: Print, scale: number): AnyCanvas {
+/** Paper under the marks, inks multiplied on top, everything the layer did not paint cleared. */
+function cutOut(ink: CanvasImageSource, print: Print, scale: number): AnyCanvas {
   const c = createCanvas(print.pw, print.ph);
   const ctx = context2d(c);
   ctx.fillStyle = paperPattern(ctx, scale, print.ox, print.oy);
   ctx.fillRect(0, 0, print.pw, print.ph);
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(ink, 0, 0);
-  const mask = createCanvas(print.pw, print.ph);
-  const m = context2d(mask);
-  m.setTransform(scale, 0, 0, scale, -print.ox * scale, -print.oy * scale);
-  m.lineWidth = 1.2;
-  m.fill(silhouette);
-  m.stroke(silhouette);
   ctx.globalCompositeOperation = 'destination-in';
-  ctx.drawImage(mask, 0, 0);
+  ctx.drawImage(print.cover!.canvas, 0, 0);
   return c;
 }
 

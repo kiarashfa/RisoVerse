@@ -57,14 +57,14 @@ describe('camera', () => {
 
 describe('tour', () => {
   it('waits for the intro, then flies to the first scene', () => {
-    const tour = new Tour({ count: 3, introMs: 1000, holdMs: 500 }, 0);
+    const tour = new Tour({ count: 3, introMs: 1000, hold: () => 500 }, 0);
     expect(tour.update(500)).toEqual({ type: 'none' });
     expect(tour.update(1000)).toEqual({ type: 'fly', index: 0 });
     expect(tour.phase).toBe('flying');
   });
 
   it('holds after arriving, then moves on and wraps', () => {
-    const tour = new Tour({ count: 2, introMs: 0, holdMs: 500 }, 0);
+    const tour = new Tour({ count: 2, introMs: 0, hold: () => 500 }, 0);
     tour.update(0);
     tour.arrived(100);
     expect(tour.update(400)).toEqual({ type: 'none' });
@@ -73,13 +73,31 @@ describe('tour', () => {
     expect(tour.update(1200)).toEqual({ type: 'fly', index: 0 });
   });
 
-  it('pauses on input and resumes after the scene in view', () => {
-    const tour = new Tour({ count: 5, introMs: 0, holdMs: 500, resumeMs: 2000 }, 0);
+  it('stays paused after input until play, and steps keep the mode', () => {
+    const tour = new Tour({ count: 5, introMs: 0, hold: () => 500 }, 0);
     tour.update(0);
     tour.interrupt(100, 3);
     expect(tour.phase).toBe('paused');
-    expect(tour.update(1500)).toEqual({ type: 'none' });
-    expect(tour.update(2200)).toEqual({ type: 'fly', index: 4 });
+    expect(tour.update(1e6)).toEqual({ type: 'none' });
+    expect(tour.go(3, 1, 200)).toEqual({ type: 'fly', index: 4 });
+    tour.arrived(300);
+    expect(tour.phase).toBe('paused');
+    expect(tour.go(0, -1, 400)).toEqual({ type: 'fly', index: 4 });
+    expect(tour.play(500)).toEqual({ type: 'fly', index: 0 });
+    tour.arrived(600);
+    expect(tour.phase).toBe('holding');
+    tour.pause(700);
+    expect(tour.update(1e6)).toEqual({ type: 'none' });
+  });
+
+  it('asks the hold for each scene', () => {
+    const tour = new Tour({ count: 2, introMs: 0, hold: (i) => (i === 0 ? 100 : 900) }, 0);
+    tour.update(0);
+    tour.arrived(0);
+    expect(tour.update(100)).toEqual({ type: 'fly', index: 1 });
+    tour.arrived(100);
+    expect(tour.update(800)).toEqual({ type: 'none' });
+    expect(tour.update(1000)).toEqual({ type: 'fly', index: 0 });
   });
 
   it('never starts with reduced motion', () => {

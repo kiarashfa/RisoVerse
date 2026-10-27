@@ -212,3 +212,72 @@ export const RUN: PoseClip = {
 };
 
 export const hold = (p: Pose): PoseClip => ({ loop: true, keys: [{ t: 0, pose: p }] });
+
+/** Standing, leaning in over a table or a seated person, arms reaching forward and down. */
+export const LEAN_IN = planted({
+  pitch: 0.12,
+  bend: 0.45,
+  nod: 0.25,
+  lSwing: 0.95,
+  lOut: 0.18,
+  lElbow: 0.3,
+  rSwing: 0.85,
+  rOut: 0.15,
+  rElbow: 0.4,
+  lHip: 0.12,
+  lHipOut: 0.06,
+  lKnee: 0.1,
+  rHip: -0.08,
+  rHipOut: 0.08,
+  rKnee: 0.15,
+});
+
+/** Seated upright, hands resting on the thighs. */
+export const SIT_STILL: Pose = {
+  ...SIT,
+  bend: 0.02,
+  nod: 0.05,
+  lSwing: 0.45,
+  rSwing: 0.45,
+  lElbow: 0.75,
+  rElbow: 0.75,
+  lOut: 0.18,
+  rOut: 0.18,
+};
+
+/** Mid-air leap: front leg reaching, back leg trailing, arms thrown forward. */
+export const LEAP = pose({
+  pitch: 0.45,
+  bend: 0.15,
+  nod: -0.25,
+  lSwing: 2.1,
+  lOut: 0.35,
+  lElbow: 0.35,
+  rSwing: 0.9,
+  rOut: 0.3,
+  rElbow: 0.8,
+  lHip: 1.15,
+  lHipOut: 0.08,
+  lKnee: 0.5,
+  lAnkle: 0.3,
+  rHip: -0.75,
+  rHipOut: 0.08,
+  rKnee: 1.25,
+  rAnkle: 0.5,
+  flutter: -1,
+});
+
+/** Seated and leaning in to listen, forearms on the knees. */
+export const LISTEN: Pose = {
+  ...SIT,
+  bend: 0.38,
+  nod: -0.1,
+  lSwing: 0.95,
+  lOut: 0.12,
+  lElbow: 1.35,
+  rSwing: 0.95,
+  rOut: 0.12,
+  rElbow: 1.35,
+  lTwist: 0.3,
+  rTwist: 0.3,
+};

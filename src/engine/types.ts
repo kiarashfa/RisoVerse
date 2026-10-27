@@ -1,13 +1,14 @@
 /**
- * The public contract between the engine and a film. A film supplies data and draw
- * functions that satisfy these types; the engine never knows which film it prints.
+ * The public contract between the engine and a title (a film or a series). A title
+ * supplies data and draw functions that satisfy these types; the engine never knows
+ * which title it prints.
  */
 import type { Pt } from './geom';
 import type { InkId, Tones } from './ink/inks';
 import type { Print } from './ink/print';
 import type { Iso, V3 } from './iso/iso';
 import type { Look } from './figure/look';
-import type { Pose, PoseClip } from './figure/skeleton';
+import type { Pose } from './figure/skeleton';
 import type { Rng } from './rng';
 
 /** What a scene's draw function receives for one boil variant. */
@@ -18,6 +19,8 @@ export interface SceneKit {
   room: { w: number; d: number; h: number };
   /** 0, 1 or 2: which boil variant is being drawn. */
   variant: number;
+  /** Seconds in one loop of the scene's action, for layers timed against it. */
+  loop: number;
   /** Next seed in this variant's sequence; same call order gives the same picture. */
   seed: () => number;
   /** A generator seeded independently of the variant, for layout that must not boil. */
@@ -46,25 +49,24 @@ export interface SceneKit {
     opts?: { amp?: number; taper?: number; ink?: InkId; closed?: boolean },
   ): void;
   /** A posed figure placed in the room. */
-  figure(at: V3, pose: Pose, look: Look, yaw?: number): Path2D;
+  figure(at: V3, pose: Pose, look: Look, yaw?: number, select?: 'all' | 'lower' | 'upper'): Path2D;
 }
 
 export type BoxMaterial = Tones | { top: Tones; left: Tones; right: Tones };
 
-/** Somebody moving through a scene on a loop. Baked as knock-out sprite frames. */
-export interface ActorDef {
-  look: Look;
-  clip: PoseClip;
-  /** Seconds per loop of the clip. */
-  cycle: number;
-  /** World path (metres) walked once per `period`; a single point stands still. */
-  path: readonly V3[];
-  /** Seconds to travel the path; ignored when standing still. */
+/**
+ * A part of a scene drawn as a function of time: a person acting, a lid opening, arcs
+ * of current, rain. Each frame is baked as a knock-out sprite sized to whatever the layer
+ * paints, and printed over the static set in the order layers are listed, so a layer can
+ * also redraw set pieces that must stand in front of the action.
+ */
+export interface MotionDef {
+  /** Draws the layer at `t` seconds into its period. Everything it paints, ink or paper, covers the set. */
+  draw(kit: SceneKit, t: number): void;
+  /** Frames per second; 0 for a layer that never moves and only boils. Default 12. */
+  fps?: number;
+  /** Seconds before the layer repeats; defaults to the scene's loop. Short periods save memory. */
   period?: number;
-  /** Facing in radians when standing still (0 faces +y). */
-  yaw?: number;
-  /** Close the path into a loop (default) or ping-pong along it. */
-  mode?: 'loop' | 'pingpong';
 }
 
 export interface SceneDef {
@@ -76,16 +78,21 @@ export interface SceneDef {
   /** Extra margin in sheet units for things that rise above the walls or overhang. */
   pad?: { top?: number; side?: number; bottom?: number };
   seed: number;
+  /** Draws the static set: everything that does not move. */
   draw(kit: SceneKit): void;
-  actors?: readonly ActorDef[];
+  /** Seconds in one loop of the scene's action. */
+  loop?: number;
+  /** Moment of the loop shown before the motion is baked, and under reduced motion. */
+  poster?: number;
+  motion?: readonly MotionDef[];
 }
 
-/** Everything a film's code provides. Metadata and pull lines live in its content entry. */
-export interface MovieModule {
+/** Everything a title's code provides. Metadata and pull lines live in its content entry. */
+export interface TitleModule {
   id: string;
   /** Ink ids the scene code uses, in print order (key ink last). Must match the content palette. */
   inks: readonly InkId[];
   scenes: readonly SceneDef[];
-  /** The miniature printed on the film's landing-page plate. */
+  /** The miniature printed on the title's landing-page plate. */
   plate: SceneDef;
 }

@@ -77,7 +77,7 @@ export const ADULT: Body = {
   neck: 0.09,
   headR: 0.115,
   shoulderW: 0.185,
-  shoulderDrop: 0.035,
+  shoulderDrop: 0.06,
   upperArm: 0.3,
   foreArm: 0.26,
   hand: 0.17,

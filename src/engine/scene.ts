@@ -52,6 +52,15 @@ export function boxMaterial(m: BoxMaterial, key: string): { top: Tones; left: To
   return { top: shade(t, 0.72), left: t, right: darker };
 }
 
+export interface KitOptions {
+  /** Print only this part of the scene's frame (sheet units); the projection is unchanged. */
+  rect?: Rect;
+  /** Record coverage on the print, for cutting out sprites. */
+  cover?: boolean;
+  /** Separates the seed sequences of a scene's layers. */
+  stream?: number;
+}
+
 /** Creates the drawing kit for one boil variant of a scene. */
 export function makeKit(
   def: SceneDef,
@@ -59,21 +68,24 @@ export function makeKit(
   palette: Palette,
   variant: number,
   scale: number,
+  { rect = frame.rect, cover = false, stream = 0 }: KitOptions = {},
 ): SceneKit {
-  const print = new Print(frame.rect.w, frame.rect.h, palette, {
+  const print = new Print(rect.w, rect.h, palette, {
     scale,
     seed: def.seed,
-    ox: frame.rect.x,
-    oy: frame.rect.y,
+    ox: rect.x,
+    oy: rect.y,
+    cover,
   });
   const iso = new Iso(frame.k, frame.origin[0], frame.origin[1]);
-  const seed = seeder(def.seed * 31 + variant * 1000003);
+  const seed = seeder(def.seed * 31 + variant * 1000003 + stream * 7919);
   const unit = frame.k / DEFAULT_K;
   const kit: SceneKit = {
     print,
     iso,
     room: def.room,
     variant,
+    loop: def.loop ?? 1,
     seed,
     fixed: rng(def.seed),
     face(pts, tones, o = {}) {
@@ -103,8 +115,8 @@ export function makeKit(
       });
       if (outline.length) print.ink(polyPath(outline), o.ink ?? print.key);
     },
-    figure(at: V3, p, look, yaw = 0) {
-      return drawFigure(print, iso, at, fullPose({ ...p, yaw: p.yaw + yaw }), look, { seed: seed() });
+    figure(at: V3, p, look, yaw = 0, select = 'all') {
+      return drawFigure(print, iso, at, fullPose({ ...p, yaw: p.yaw + yaw }), look, { seed: seed(), select });
     },
   };
   return kit;

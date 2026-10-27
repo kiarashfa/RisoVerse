@@ -174,3 +174,64 @@ export function printBackArrow(
   ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
 }
+
+export type TransportGlyph = 'prev' | 'next' | 'play' | 'pause';
+
+/** A paper roundel carrying a transport glyph, printed like the back arrow. */
+export function printTransport(
+  c: HTMLCanvasElement,
+  glyph: TransportGlyph,
+  size: number,
+  key: InkSpec,
+  accent: InkSpec,
+  dpr: number,
+): void {
+  const ctx = sizeCanvas(c, size, size, dpr);
+  const print = new Print(size, size, [accent, key], { scale: dpr, seed: 31 });
+  const m = size / 2;
+  const disc: Pt[] = [];
+  for (let i = 0; i < 40; i++)
+    disc.push([
+      m + Math.cos((i / 40) * Math.PI * 2) * (m - 2.5),
+      m + Math.sin((i / 40) * Math.PI * 2) * (m - 2.5),
+    ]);
+  print.fill(polyPath(disc), { [accent.id]: 0.18 });
+  print.ink(polyPath(strokeOutline(disc, { w: 0.9, seed: 4, amp: 0.2, closed: true, taper: 0 })), key.id);
+  const u = size / 36;
+  const tri = (x: number, dir: 1 | -1, h: number): Pt[] => [
+    [x * u, (18 - h) * u],
+    [(x + dir * h * 1.3) * u, 18 * u],
+    [x * u, (18 + h) * u],
+  ];
+  const solid = (pts: Pt[], seed: number) => {
+    print.fill(polyPath(pts), { [key.id]: 1 });
+    print.ink(polyPath(strokeOutline(pts, { w: 1.1 * u, seed, amp: 0.15, closed: true, taper: 0 })), key.id);
+  };
+  const bar = (x: number, seed: number) =>
+    solid(
+      [
+        [(x - 1.7) * u, 11 * u],
+        [(x + 1.7) * u, 11 * u],
+        [(x + 1.7) * u, 25 * u],
+        [(x - 1.7) * u, 25 * u],
+      ],
+      seed,
+    );
+  if (glyph === 'pause') {
+    bar(14, 5);
+    bar(22, 6);
+  } else if (glyph === 'play') solid(tri(13, 1, 7), 5);
+  else if (glyph === 'next') {
+    solid(tri(12, 1, 6), 5);
+    bar(23, 6);
+  } else {
+    solid(tri(24, -1, 6), 5);
+    bar(13, 6);
+  }
+  screenInto(ctx, print, { w: size, h: size });
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.beginPath();
+  ctx.arc(m * dpr, m * dpr, (m - 1) * dpr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+}

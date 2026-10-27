@@ -5,4 +5,4 @@ export function href(path = ''): string {
   return `${base}/${clean}`;
 }
 
-export const movieHref = (id: string): string => href(`movies/${id}/`);
+export const titleHref = (id: string): string => href(`titles/${id}/`);

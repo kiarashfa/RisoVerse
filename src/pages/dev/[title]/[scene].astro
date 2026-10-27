@@ -5,32 +5,33 @@
  */
 import { getCollection } from 'astro:content';
 import Base from '@layouts/Base.astro';
-import { href } from '@lib/paths';
+import { titleHref } from '@lib/paths';
 
 export async function getStaticPaths() {
   if (import.meta.env.PROD) return [];
-  const movies = await getCollection('movies');
-  return movies.flatMap((m) => [
-    { params: { movie: m.id, scene: 'plate' }, props: { inks: m.data.inks, title: 'Catalogue plate' } },
+  const entries = await getCollection('titles');
+  return entries.flatMap((m) => [
+    { params: { title: m.id, scene: 'plate' }, props: { inks: m.data.inks, label: 'Catalogue plate' } },
+    { params: { title: m.id, scene: 'cast' }, props: { inks: m.data.inks, label: 'Cast lineup' } },
     ...m.data.scenes.map((s) => ({
-      params: { movie: m.id, scene: s.id },
-      props: { inks: m.data.inks, title: s.title },
+      params: { title: m.id, scene: s.id },
+      props: { inks: m.data.inks, label: s.title },
     })),
   ]);
 }
 
-const { movie, scene } = Astro.params;
-const { inks, title } = Astro.props;
-const config = { movie, scene, inks };
+const { title, scene } = Astro.params;
+const { inks, label } = Astro.props;
+const config = { title, scene, inks };
 ---
 
-<Base title={`Inspect · ${title}`} description="Scene inspector">
+<Base title={`Inspect · ${label}`} description="Scene inspector">
   <div class="min-h-dvh bg-press p-4 font-sans text-sm text-paper">
     <form class="mb-4 flex flex-wrap items-center gap-4">
-      <a class="underline" href={href(`movies/${movie}/`)}>
+      <a class="underline" href={titleHref(title!)}>
         ← sheet
       </a>
-      <strong>{title}</strong>
+      <strong>{label}</strong>
       <label>
         scale{' '}
         <input
@@ -56,31 +57,48 @@ const config = { movie, scene, inks };
   </div>
   <script type="application/json" id="inspect-config" set:html={JSON.stringify(config)}></script>
   <script>
-    import { bakeScene } from '@engine/bake';
+    import { bakeMotion, bakeScene, type MotionSprites } from '@engine/bake';
+    import { lineup } from '@lib/dev/lineup';
     import { ScreenPool } from '@engine/ink/pool';
     import type { InkSpec } from '@engine/ink/inks';
     import { paperTile } from '@engine/ink/paper';
     import { sceneExtent } from '@engine/scene';
-    import { loadMovie } from '@movies/registry';
+    import { loadTitle } from '@titles/registry';
 
     const cfg = JSON.parse(document.getElementById('inspect-config')!.textContent!) as {
-      movie: string;
+      title: string;
       scene: string;
       inks: InkSpec[];
     };
     const q = new URLSearchParams(location.search);
     const scale = Number(q.get('scale') ?? 2);
-    const movie = await loadMovie(cfg.movie);
-    const base = cfg.scene === 'plate' ? movie.plate : movie.scenes.find((s) => s.id === cfg.scene)!;
+    const mod = await loadTitle(cfg.title);
+    const base =
+      cfg.scene === 'plate'
+        ? mod.plate
+        : cfg.scene === 'cast'
+          ? (await lineup(cfg.title, {
+              k: Number(q.get('k') ?? 150),
+              turn: Number(q.get('turn') ?? 0),
+              only: q.get('only') ?? '',
+              pose: q.get('pose') ?? 'stand',
+            }))!
+          : mod.scenes.find((s) => s.id === cfg.scene)!;
     const seed = q.get('seed') ? Number(q.get('seed')) : base.seed;
-    const def = { ...base, seed };
+    // ?t= freezes the action at that many seconds in, which bakes only that moment.
+    const freeze = q.get('t');
+    const def = { ...base, seed, ...(freeze !== null ? { poster: Number(freeze) } : {}) };
     const form = document.querySelector('form')!;
     (form.elements.namedItem('scale') as HTMLInputElement).value = String(scale);
     (form.elements.namedItem('seed') as HTMLInputElement).value = String(seed);
     const ext = sceneExtent(def);
     const pool = new ScreenPool();
     const t0 = performance.now();
-    const images = await bakeScene(def, ext.frameAt(0, 0), cfg.inks, scale, pool);
+    const frame = ext.frameAt(0, 0);
+    const images = await bakeScene(def, frame, cfg.inks, scale, pool);
+    const layers: MotionSprites[] = [];
+    for (const [i, layer] of (def.motion ?? []).entries())
+      layers.push(await bakeMotion(layer, i, def, frame, cfg.inks, scale, pool, { poster: freeze !== null }));
     document.getElementById('stats')!.textContent =
       `${images.length} variants · ${(performance.now() - t0).toFixed(0)} ms wall · ${pool.totalMs.toFixed(0)} ms screening`;
     const tile = paperTile(Math.min(4, Math.max(1, Math.round(scale))));
@@ -98,10 +116,18 @@ const config = { movie, scene, inks };
         ctx.fillStyle = ctx.createPattern(tile as CanvasImageSource, 'repeat')!;
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.globalCompositeOperation = 'multiply';
-        ctx.drawImage(frames[n++ % frames.length]!, 0, 0);
+        ctx.drawImage(frames[((n / 4) % frames.length) | 0]!, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        for (const layer of layers) {
+          const step = layer.fps === 3 ? Math.floor(n / 4) : Math.floor((n / 12) * layer.fps);
+          const f = layer.frames[step % layer.frames.length];
+          if (f)
+            ctx.drawImage(f.image, f.rect.x * scale, f.rect.y * scale, f.rect.w * scale, f.rect.h * scale);
+        }
+        n++;
       };
       draw();
-      if (frames.length > 1) setInterval(draw, 333);
+      if (frames.length > 1 || layers.length) setInterval(draw, 1000 / 12);
     }
   </script>
 </Base>
