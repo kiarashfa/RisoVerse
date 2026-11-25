@@ -41,7 +41,7 @@ work that results from doing so.
 
 "Deploy" or "Operate" mean to make the Software, a Copy of it, or a
 Derivative Work of it, available to any person other than You as a running
-website, application, program, or other network-accessible service,
+website, application, program, or other network-accessible service —
 whether or not You have Modified it, and regardless of the hosting method,
 platform, or infrastructure used (including, without limitation, a personal
 server, a third-party host, a content delivery network, or a static-site
@@ -79,7 +79,7 @@ Except as expressly permitted in Section 3, You may not, without Licensor's
 prior written permission:
 
 (a) Deploy or Operate the Software, any Copy of it, or any Derivative Work
-of it, whether Modified or unmodified; this restriction applies regardless
+of it, whether Modified or unmodified — this restriction applies regardless
 of whether the resulting deployment is offered free of charge;
 
 (b) create or Modify the Software to produce a Derivative Work, or
@@ -165,6 +165,21 @@ written agreement signed by Licensor granting You additional rights.
 
 12. Contact
 
-Requests for permissions beyond this License (including commercial use,
-hosting, or distribution of Derivative Works) may be directed to Licensor
+Requests for permissions beyond this License — including commercial use,
+hosting, or distribution of Derivative Works — may be directed to Licensor
 at kiarashfa@gmail.com.
+
+Appendix: Project-Specific Terms
+
+This Appendix forms part of this License as applied to RisoVerse. It
+supplements and clarifies the numbered Sections above. It does not remove
+any restriction in them, except where it says so expressly. The text of the
+numbered Sections is Version 1.0 of this License, unchanged.
+
+A1. Third-Party Material
+
+Third-Party Material used by this project is identified in the file
+THIRD_PARTY.md at the root of this repository. Section 6 applies to
+everything listed in that file: it is governed solely by its original
+license, it is not covered by this License, and this License does not apply
+to it.
