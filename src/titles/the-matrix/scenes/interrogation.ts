@@ -1,7 +1,14 @@
 import type { Look } from '@engine/figure/look';
 import { SIT, STAND, WALK, planted } from '@engine/figure/poses';
 import { fit, placedJoints, reach } from '@engine/figure/reach';
-import { mirrorPose, pose, sampleClip, solve, type Pose, type PoseKey } from '@engine/figure/skeleton';
+import {
+  mirrorPose,
+  pose,
+  sampleClip,
+  solve,
+  type Pose,
+  type PoseKey,
+} from '@engine/figure/skeleton';
 import { ellipsePoints, polyPath, type Pt } from '@engine/geom';
 import type { Tones } from '@engine/ink/inks';
 import type { V3 } from '@engine/iso/iso';
@@ -88,13 +95,22 @@ const FLICKERS = [3.1, 3.25, SEALS, SEALS + 0.15, SEALS + 0.4, 19.1, 22.5];
 // ---- Faces: quiet, talking, the mouth sealed over; one hand a fist with the finger up.
 const NEO_QUIET: Look = { ...NEO_OFFICE, face: { ...NEO_OFFICE.face, mouth: 'closed' } };
 const NEO_TALK: Look = { ...NEO_OFFICE, face: { ...NEO_OFFICE.face, mouth: 'open' } };
-const NEO_SEALED: Look = { ...NEO_OFFICE, face: { ...NEO_OFFICE.face, mouth: 'sealed', eyes: 'wide' } };
+const NEO_SEALED: Look = {
+  ...NEO_OFFICE,
+  face: { ...NEO_OFFICE.face, mouth: 'sealed', eyes: 'wide' },
+};
 /** The print mirrors room space, so the skeleton's left hand reads as his right. */
 const NEO_FINGER: Look = { ...NEO_QUIET, hands: { l: 'finger' } };
 
 type Side = 'l' | 'r';
 const onTable = (base: Pose, side: Side, at: V3, yaw: number, target: V3, body: Look['body']) =>
-  reach(base, side, target, { at, yaw, joint: 'palm', surface: TABLE.z, ...(body ? { body } : {}) });
+  reach(base, side, target, {
+    at,
+    yaw,
+    joint: 'palm',
+    surface: TABLE.z,
+    ...(body ? { body } : {}),
+  });
 const handsOnTable = (base: Pose, at: V3, yaw: number, l: V3, r: V3, body: Look['body']) =>
   onTable(onTable(base, 'l', at, yaw, l, body), 'r', at, yaw, r, body);
 const gap = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -186,7 +202,8 @@ const thrash = (s: 1 | -1): Pose => ({
 /** Neo's lines: the mouth flaps open and shut on a short beat. */
 const talk = (from: number, to: number): Beat[] => {
   const out: Beat[] = [];
-  for (let t = from, i = 0; t < to; t += 0.3, i++) out.push({ t, look: i % 2 ? NEO_QUIET : NEO_TALK });
+  for (let t = from, i = 0; t < to; t += 0.3, i++)
+    out.push({ t, look: i % 2 ? NEO_QUIET : NEO_TALK });
   return out;
 };
 
@@ -280,11 +297,22 @@ const BROWN_PIN: V3 = [0.95, 0.5, 0];
 /** Neo's shoulders and upper arms, and points behind the shoulders, for a pose placed in the room. */
 function neoAt(p: Pose, at: V3, yaw: number) {
   const J = placedJoints(p, at, yaw, NB);
-  const back = (sh: V3): V3 => [sh[0] + Math.sin(yaw) * 0.09, sh[1] - Math.cos(yaw) * 0.09, sh[2] + 0.02];
+  const back = (sh: V3): V3 => [
+    sh[0] + Math.sin(yaw) * 0.09,
+    sh[1] - Math.cos(yaw) * 0.09,
+    sh[2] + 0.02,
+  ];
   return { lSh: J.lSh, rSh: J.rSh, lEl: J.lEl, rEl: J.rEl, lBack: back(J.lSh), rBack: back(J.rSh) };
 }
 /** Both hands on two points, each hand taking whichever point keeps the arms from crossing. */
-function grip(look: Look, at: V3, yaw: number, a: V3, b: V3, base: Pose = { ...STAND, bend: 0.12 }): Pose {
+function grip(
+  look: Look,
+  at: V3,
+  yaw: number,
+  a: V3,
+  b: V3,
+  base: Pose = { ...STAND, bend: 0.12 },
+): Pose {
   const o = { at, yaw, ...(look.body ? { body: look.body } : {}) };
   const pairs = [
     ['l', a, 'r', b],
@@ -323,8 +351,22 @@ const BROWN_PRESS = grip(BROWN, BROWN_PIN, BROWN_PIN_YAW, PIN_NEO.rSh, PIN_NEO.r
 // Sat back down: hands on his shoulders, pressing down.
 const SAT_NEO = neoAt(NEO_HANDS, NEO_SEAT, NEO_YAW);
 const STOOP: Pose = { ...STAND, bend: 0.3 };
-const JONES_HOLD_DOWN = grip(JONES, JONES_UP, facing(JONES_UP, UP), SAT_NEO.lSh, SAT_NEO.lBack, STOOP);
-const BROWN_HOLD_DOWN = grip(BROWN, BROWN_UP, facing(BROWN_UP, UP), SAT_NEO.rSh, SAT_NEO.rBack, STOOP);
+const JONES_HOLD_DOWN = grip(
+  JONES,
+  JONES_UP,
+  facing(JONES_UP, UP),
+  SAT_NEO.lSh,
+  SAT_NEO.lBack,
+  STOOP,
+);
+const BROWN_HOLD_DOWN = grip(
+  BROWN,
+  BROWN_UP,
+  facing(BROWN_UP, UP),
+  SAT_NEO.rSh,
+  SAT_NEO.rBack,
+  STOOP,
+);
 
 /** A hand up to the earpiece, listening. */
 function earpiece(look: Look, at: V3, yaw: number): Pose {
@@ -361,7 +403,15 @@ const onLegs = (upper: Pose, legs: Pose): Pose => {
  * Beats moving someone from `a` to `b` facing `yaw`, legs cycling (in reverse when they walk
  * away from where they face), body and arms held as in `upper`.
  */
-function steps(a: V3, b: V3, t0: number, t1: number, yaw: number, upper?: Pose, backward = false): Beat[] {
+function steps(
+  a: V3,
+  b: V3,
+  t0: number,
+  t1: number,
+  yaw: number,
+  upper?: Pose,
+  backward = false,
+): Beat[] {
   const out: Beat[] = [];
   for (let t = t0; t < t1 - 0.05; t += 0.25) {
     const u = (t - t0) / (t1 - t0);
@@ -619,7 +669,11 @@ function table(kit: SceneKit, t: number): void {
   for (let i = 0; i < 12; i++) {
     const a = 0.1 + r() * 0.6;
     const b = 0.08 + r() * 0.84;
-    kit.line([top(a, b), top(a + 0.15 + r() * 0.15, b + 0.01)], 0.5, { amp: 0.02, taper: 0.6, ink: 'green' });
+    kit.line([top(a, b), top(a + 0.15 + r() * 0.15, b + 0.01)], 0.5, {
+      amp: 0.02,
+      taper: 0.6,
+      ink: 'green',
+    });
     print.erase(polyPath(strokeBox(top(a, b + 0.03), top(a + 0.2, b + 0.035))));
   }
   const gouge = (pts: Pt[]) => kit.line(pts, 0.22, { amp: 0.03, taper: 0.4, ink: 'blue' });
@@ -708,7 +762,11 @@ function binder(kit: SceneKit, t: number): void {
   };
   if (turn > 0 && turn < 1) leaf(turn * Math.PI, {}, true);
   if (open < 1) leaf(open * Math.PI, open < 0.5 ? BINDER : BINDER_IN, false);
-  kit.line([p(spine, v0, z1 + 0.004), p(spine, v1, z1 + 0.004)], 0.9, { amp: 0, taper: 0, ink: 'green' });
+  kit.line([p(spine, v0, z1 + 0.004), p(spine, v1, z1 + 0.004)], 0.9, {
+    amp: 0,
+    taper: 0,
+    ink: 'green',
+  });
 }
 
 /**
@@ -825,19 +883,62 @@ export const interrogation: SceneDef = {
         const { iso, print } = kit;
         const [px, py, pz] = CCTV;
         // The plate on the wall and the arm out to the pivot.
-        kit.box(0, py - 0.07, pz - 0.07, 0.02, py + 0.07, pz + 0.07, { black: 0.55 }, { outline: 0.4 });
-        kit.box(0.02, py - 0.02, pz - 0.02, px, py + 0.02, pz + 0.02, { black: 0.7 }, { outline: 0.3 });
-        kit.box(px - 0.02, py - 0.02, pz - 0.08, px + 0.02, py + 0.02, pz, { black: 0.7 }, { outline: 0.3 });
+        kit.box(
+          0,
+          py - 0.07,
+          pz - 0.07,
+          0.02,
+          py + 0.07,
+          pz + 0.07,
+          { black: 0.55 },
+          { outline: 0.4 },
+        );
+        kit.box(
+          0.02,
+          py - 0.02,
+          pz - 0.02,
+          px,
+          py + 0.02,
+          pz + 0.02,
+          { black: 0.7 },
+          { outline: 0.3 },
+        );
+        kit.box(
+          px - 0.02,
+          py - 0.02,
+          pz - 0.08,
+          px + 0.02,
+          py + 0.02,
+          pz,
+          { black: 0.7 },
+          { outline: 0.3 },
+        );
         const a = CCTV_AIM + 0.55 * Math.sin((t / SWEEP) * Math.PI * 2);
         const out = (s: number): [number, number] => [px + Math.cos(a) * s, py + Math.sin(a) * s];
         const z0 = pz - 0.2;
         // The housing, tipped down a little toward the table, with a hood over the lens.
-        rbox(kit, ...out(0.07), z0, 0.32, 0.13, 0.12, a, { black: 0.12, blue: 0.1 }, { outline: 0.55 });
+        rbox(
+          kit,
+          ...out(0.07),
+          z0,
+          0.32,
+          0.13,
+          0.12,
+          a,
+          { black: 0.12, blue: 0.1 },
+          { outline: 0.55 },
+        );
         rbox(kit, ...out(0.18), z0 + 0.12, 0.14, 0.16, 0.012, a, { black: 0.35 }, { outline: 0.4 });
         const lens = iso.pv([...out(0.235), z0 + 0.055]);
         const u = iso.k / 60;
-        kit.face(ellipsePoints(lens[0], lens[1], 2.2 * u, 2 * u, 14), { black: 1 }, { outline: 0.3 });
-        print.erase(polyPath(ellipsePoints(lens[0] - 0.6 * u, lens[1] - 0.6 * u, 0.5 * u, 0.4 * u, 6)));
+        kit.face(
+          ellipsePoints(lens[0], lens[1], 2.2 * u, 2 * u, 14),
+          { black: 1 },
+          { outline: 0.3 },
+        );
+        print.erase(
+          polyPath(ellipsePoints(lens[0] - 0.6 * u, lens[1] - 0.6 * u, 0.5 * u, 0.4 * u, 6)),
+        );
         if (Math.floor(t * 2) % 2 === 0) {
           const led = iso.pv([...out(-0.06), z0 + 0.125]);
           print.erase(polyPath(ellipsePoints(led[0], led[1], 1.4 * u, 1.1 * u, 8)));
@@ -896,7 +997,14 @@ export const interrogation: SceneDef = {
           // of Neo's ever rests.
           const { halfL: l, halfW: w, z } = TABLE;
           const p = (u: number, v: number, h: number) => kit.iso.pv(tw(u, v, h));
-          const near = polyPath([p(-l, 0, z), p(l, 0, z), p(l, w, z), p(l, w, 0), p(-l, w, 0), p(-l, w, z)]);
+          const near = polyPath([
+            p(-l, 0, z),
+            p(l, 0, z),
+            p(l, w, z),
+            p(l, w, 0),
+            p(-l, w, 0),
+            p(-l, w, z),
+          ]);
           kit.print.clip(near, () => table(kit, t));
         },
         after: (kit) => chair(kit, SMITH_CHAIR, SMITH_YAW, 'back'),
@@ -922,6 +1030,8 @@ function tiles(kit: SceneKit, back: number, side: number): void {
 /** Square floor tiles. */
 function floorTiles(kit: SceneKit): void {
   const { iso } = kit;
-  for (let x = 0.6; x < W; x += 0.6) kit.line([iso.p(x, 0, 0), iso.p(x, D, 0)], 0.18, { amp: 0.1, taper: 0 });
-  for (let y = 0.6; y < D; y += 0.6) kit.line([iso.p(0, y, 0), iso.p(W, y, 0)], 0.18, { amp: 0.1, taper: 0 });
+  for (let x = 0.6; x < W; x += 0.6)
+    kit.line([iso.p(x, 0, 0), iso.p(x, D, 0)], 0.18, { amp: 0.1, taper: 0 });
+  for (let y = 0.6; y < D; y += 0.6)
+    kit.line([iso.p(0, y, 0), iso.p(W, y, 0)], 0.18, { amp: 0.1, taper: 0 });
 }

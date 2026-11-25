@@ -15,7 +15,10 @@ export interface ViewerState {
 export const viewerState = writable<ViewerState>(
   { focus: null, cardOpen: true, printed: false, touring: false },
   (a, b) =>
-    a.focus === b.focus && a.cardOpen === b.cardOpen && a.printed === b.printed && a.touring === b.touring,
+    a.focus === b.focus &&
+    a.cardOpen === b.cardOpen &&
+    a.printed === b.printed &&
+    a.touring === b.touring,
 );
 
 /** What the page chrome can ask of the viewer; the viewer fills these in when it starts. */

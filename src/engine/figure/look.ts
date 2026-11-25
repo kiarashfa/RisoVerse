@@ -114,7 +114,17 @@ export interface Face {
 }
 
 export type Layer =
-  'arm' | 'leg' | 'skirt' | 'torso' | 'apron' | 'neck' | 'collar' | 'head' | 'hair' | 'face' | 'front';
+  | 'arm'
+  | 'leg'
+  | 'skirt'
+  | 'torso'
+  | 'apron'
+  | 'neck'
+  | 'collar'
+  | 'head'
+  | 'hair'
+  | 'face'
+  | 'front';
 
 export interface FigurePart {
   name: string;
@@ -138,7 +148,11 @@ export function ring(c: V3, F: M3, a: number, b = a, off: V3 = [0, 0, 0], n = 14
     const t = (i / n) * Math.PI * 2;
     const ca = a * Math.cos(t);
     const sb = b * Math.sin(t);
-    out.push([cc[0] + u[0] * ca + v[0] * sb, cc[1] + u[1] * ca + v[1] * sb, cc[2] + u[2] * ca + v[2] * sb]);
+    out.push([
+      cc[0] + u[0] * ca + v[0] * sb,
+      cc[1] + u[1] * ca + v[1] * sb,
+      cc[2] + u[2] * ca + v[2] * sb,
+    ]);
   }
   return out;
 }
@@ -221,7 +235,12 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
       mat: foreMat,
       rings: [
         ring(J[`${k}El`], F[`${k}Fore`], 0.038 * L * bulk),
-        ring(mix3(J[`${k}El`], J[`${k}Wr`], 0.3), F[`${k}Fore`], 0.041 * L * bulk, 0.036 * L * bulk),
+        ring(
+          mix3(J[`${k}El`], J[`${k}Wr`], 0.3),
+          F[`${k}Fore`],
+          0.041 * L * bulk,
+          0.036 * L * bulk,
+        ),
         ring(J[`${k}Wr`], F[`${k}Fore`], 0.03 * L * bulk, 0.026 * L * bulk, [0, 0, 0.025 * s]),
       ],
     });
@@ -269,8 +288,16 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
       bias: 0.6,
       mat: look.skin,
       rings: [
-        ring(J[`${k}Wr`], F[`${k}Hand`], 0.012 * s, 0.012 * s, [thumbSide * 0.026 * s, 0.006 * s, -0.03 * s]),
-        ring(J[`${k}Wr`], F[`${k}Hand`], 0.008 * s, 0.008 * s, [thumbSide * 0.04 * s, 0.018 * s, -0.08 * s]),
+        ring(J[`${k}Wr`], F[`${k}Hand`], 0.012 * s, 0.012 * s, [
+          thumbSide * 0.026 * s,
+          0.006 * s,
+          -0.03 * s,
+        ]),
+        ring(J[`${k}Wr`], F[`${k}Hand`], 0.008 * s, 0.008 * s, [
+          thumbSide * 0.04 * s,
+          0.018 * s,
+          -0.08 * s,
+        ]),
       ],
     });
   }
@@ -313,7 +340,11 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
         -0.005,
         -0.07 * s,
       ]),
-      ring(J.neck, F.upper, 0.12 * s * bulk * g.shoulders, 0.072 * s * bulk, [0, -0.008, -0.022 * s]),
+      ring(J.neck, F.upper, 0.12 * s * bulk * g.shoulders, 0.072 * s * bulk, [
+        0,
+        -0.008,
+        -0.022 * s,
+      ]),
       ring(J.neck, F.upper, 0.075 * s * g.neck, 0.06 * s, [0, -0.01, 0.0]),
     ],
   });
@@ -362,7 +393,8 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
       ],
     });
     // The two points fold down over the front, spreading from the knot toward the shoulders.
-    const c = (x: number, y: number, z: number): V3 => add(J.neck, apply(F.upper, [x * s, y * s, z * s]));
+    const c = (x: number, y: number, z: number): V3 =>
+      add(J.neck, apply(F.upper, [x * s, y * s, z * s]));
     for (const side of [-1, 1])
       part({
         name: `collarPoint${side}`,
@@ -370,7 +402,11 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
         bias: 13,
         mat: look.top.mat,
         rings: [
-          [c(side * 0.006, 0.058, 0.014), c(side * 0.064, 0.034, 0.02), c(side * 0.046, 0.072, -0.066)],
+          [
+            c(side * 0.006, 0.058, 0.014),
+            c(side * 0.064, 0.034, 0.02),
+            c(side * 0.046, 0.072, -0.066),
+          ],
         ],
       });
   } else if (look.top.collar === 'hood') {
@@ -387,7 +423,8 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
 
   // Shirt V, tie and lapels sit on the chest front.
   if (look.top.inner) {
-    const f = (x: number, z: number, y = 0.125): V3 => add(J.chest, apply(F.upper, [x * s, y * s, z * s]));
+    const f = (x: number, z: number, y = 0.125): V3 =>
+      add(J.chest, apply(F.upper, [x * s, y * s, z * s]));
     part({
       name: 'shirt',
       layer: 'front',
@@ -400,7 +437,8 @@ export function buildParts(sk: Skeleton, look: Look, flutter = 0): FigurePart[] 
       // the whole tie hangs to the belt: a narrow neck under the knot, then the blade, about
       // 8 cm wide at its point. Below the waist it follows the lower spine, so it bends with him.
       const open = look.top.kind === 'shirt';
-      const g = (x: number, z: number, y: number): V3 => add(J.waist, apply(F.lower, [x * s, y * s, z * s]));
+      const g = (x: number, z: number, y: number): V3 =>
+        add(J.waist, apply(F.lower, [x * s, y * s, z * s]));
       part({
         name: 'tie',
         layer: 'front',

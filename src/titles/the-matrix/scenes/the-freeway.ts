@@ -110,7 +110,11 @@ export const theFreeway: SceneDef = {
     });
     kit.face(iso.floor(0, 0, W, D), ROAD);
     // The shoulder and the concrete barrier behind it.
-    kit.face(iso.floor(0, 3.5, W, D, 0.002), { blue: 0.3, green: 0.15, black: 0.2 }, { outline: 0.4 });
+    kit.face(
+      iso.floor(0, 3.5, W, D, 0.002),
+      { blue: 0.3, green: 0.15, black: 0.2 },
+      { outline: 0.4 },
+    );
     kit.box(0, 0, 0, W, 0.25, 0.9, {
       top: { blue: 0.15 },
       left: { blue: 0.25, black: 0.1 },
@@ -159,7 +163,9 @@ export const theFreeway: SceneDef = {
           kit.face(ellipsePoints(w[0], w[1], 5, 6, 16, 0.5), { black: 0.95 }, { outline: 0 });
         }
         const lamp = kit.iso.p(BIKE[0] - 0.8, BIKE[1] + 0.1, 0.6);
-        kit.print.erase(polyPath([lamp, [lamp[0] - 40, lamp[1] + 6], [lamp[0] - 40, lamp[1] + 22]]));
+        kit.print.erase(
+          polyPath([lamp, [lamp[0] - 40, lamp[1] + 6], [lamp[0] - 40, lamp[1] + 22]]),
+        );
       },
     }),
     { fps: 12, draw: (kit, t) => traffic(kit, t, true) },

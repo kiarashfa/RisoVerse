@@ -83,7 +83,14 @@ const SEATED: Pose = pose({
   rOut: -0.05,
 });
 /** The remote raised at the set. */
-const CLICK: Pose = pose({ ...SEATED, turn: -0.5, rSwing: 1.05, rOut: 0.35, rElbow: 0.45, rWrist: -0.2 });
+const CLICK: Pose = pose({
+  ...SEATED,
+  turn: -0.5,
+  rSwing: 1.05,
+  rOut: 0.35,
+  rElbow: 0.45,
+  rWrist: -0.2,
+});
 /** The battery between finger and thumb at the height of his face. */
 const SHOW: Pose = pose({
   ...SEATED,
@@ -153,7 +160,10 @@ function television(kit: SceneKit): (u: number, v: number) => Pt {
     kit.line([kit.iso.p(lx, ly, TV.legs), kit.iso.p(fx, fy, 0)], 1.1, { taper: 0.5, amp: 0 });
   }
   const body: Tones = { red: 0.5, green: 0.5, black: 0.55 };
-  const faces = rbox(kit, x, y, TV.legs, TV.w, TV.d, TV.h, TV_YAW, body, { outline: 0.6, dark: 0.25 });
+  const faces = rbox(kit, x, y, TV.legs, TV.w, TV.d, TV.h, TV_YAW, body, {
+    outline: 0.6,
+    dark: 0.25,
+  });
   // The screen side faces the set's +y; build the map from the viewer's left to right.
   const at = (u: number, v: number, z: number) => kit.iso.p(...m(u, v), z);
   const hw = TV.w / 2;
@@ -176,7 +186,11 @@ function television(kit: SceneKit): (u: number, v: number) => Pt {
   );
   for (const u of [0.22, 0.5, 0.78]) {
     const [dx, dy] = front(u, 0.86);
-    kit.face(ellipsePoints(dx, dy, 1.1, 1.1, 10), { red: 0.4, green: 0.35, black: 0.1 }, { outline: 0.3 });
+    kit.face(
+      ellipsePoints(dx, dy, 1.1, 1.1, 10),
+      { red: 0.4, green: 0.35, black: 0.1 },
+      { outline: 0.3 },
+    );
   }
   return quadMap(glass);
 }
@@ -247,7 +261,10 @@ function rack(kit: SceneKit, x0: number, y: number, len = 1.7, alongY = false): 
     for (let i = 0; i < 13; i++) {
       const a = 0.1 + (i / 12) * (len - 0.2);
       const lean = ((i * 7) % 5) * 0.012 - 0.02;
-      kit.line([P(a, 0.3, z0), P(a + lean, 0.3, z1)], i % 3 === 0 ? 1.5 : 1.1, { taper: 0.4, amp: 0.05 });
+      kit.line([P(a, 0.3, z0), P(a + lean, 0.3, z1)], i % 3 === 0 ? 1.5 : 1.1, {
+        taper: 0.4,
+        amp: 0.05,
+      });
       // The stock and the magazine.
       kit.line([P(a, 0.3, z0), P(a + 0.03, 0.3, z0 + 0.18)], 2.0, { taper: 0.2, amp: 0 });
       kit.line([P(a + 0.01, 0.32, z0 + 0.36), P(a + 0.05, 0.32, z0 + 0.46)], 0.9, { amp: 0 });
@@ -331,8 +348,12 @@ export const theConstruct: SceneDef = {
   poster: 11,
   draw(kit) {
     const { iso } = kit;
-    kit.face([iso.p(0, D, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(0, D, 0)], { black: 0.12 });
-    kit.face([iso.p(W, 0, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(W, 0, 0)], { black: 0.22 });
+    kit.face([iso.p(0, D, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(0, D, 0)], {
+      black: 0.12,
+    });
+    kit.face([iso.p(W, 0, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(W, 0, 0)], {
+      black: 0.22,
+    });
     kit.face(iso.floor(0, 0, W, D), {}, { outline: 0.5 });
     // A white without end: only a breath of grey far off, and under each thing.
     shadow(kit, C[0] - 0.4, C[1] - 0.4, 2.2, 1.6, 0.03);
@@ -350,7 +371,8 @@ export const theConstruct: SceneDef = {
     {
       fps: 12,
       draw(kit, t) {
-        const inn = between(t, RACKS[0], RACKS[1], 'out') * (1 - between(t, RACKS[2], RACKS[3], 'in'));
+        const inn =
+          between(t, RACKS[0], RACKS[1], 'out') * (1 - between(t, RACKS[2], RACKS[3], 'in'));
         if (inn <= 0) return;
         const { iso } = kit;
         // They arrive out of nowhere: a short last rush, streaked, then stillness.
@@ -358,14 +380,22 @@ export const theConstruct: SceneDef = {
         if (inn < 0.95)
           for (let i = 0; i < 7; i++) {
             const z = 0.3 + i * 0.25;
-            kit.line([iso.p(0.4 + i * 0.18, d - 0.6, z), iso.p(0.4 + i * 0.18, d - 0.05, z)], 0.35, {
-              amp: 0,
-              taper: 0.8,
-            });
-            kit.line([iso.p(d - 0.6, 0.9 + i * 0.14, z), iso.p(d - 0.05, 0.9 + i * 0.14, z)], 0.35, {
-              amp: 0,
-              taper: 0.8,
-            });
+            kit.line(
+              [iso.p(0.4 + i * 0.18, d - 0.6, z), iso.p(0.4 + i * 0.18, d - 0.05, z)],
+              0.35,
+              {
+                amp: 0,
+                taper: 0.8,
+              },
+            );
+            kit.line(
+              [iso.p(d - 0.6, 0.9 + i * 0.14, z), iso.p(d - 0.05, 0.9 + i * 0.14, z)],
+              0.35,
+              {
+                amp: 0,
+                taper: 0.8,
+              },
+            );
           }
         // One along the back and one down the far side, clear of everyone's path.
         shadow(kit, 1.0, 0.3 + d, 0.95, 0.3, 0.07);
@@ -388,7 +418,10 @@ export const theConstruct: SceneDef = {
         const { print } = kit;
         if (CLICKS.some((c) => t >= c && t < c + 0.35)) {
           for (let i = 0; i < 46; i++) {
-            const [x, y] = screen(((i * 37) % 97) / 97, ((i * 53 + Math.floor(t * 8) * 11) % 89) / 89);
+            const [x, y] = screen(
+              ((i * 37) % 97) / 97,
+              ((i * 53 + Math.floor(t * 8) * 11) % 89) / 89,
+            );
             print.fill(polyPath(ellipsePoints(x, y, 0.5, 0.3, 6)), { black: 0.5 });
           }
           return;

@@ -37,7 +37,12 @@ const WINDOW_DARK: Tones = { green: 0.5, blue: 0.6, black: 0.6 };
 function facade(
   kit: SceneKit,
   map: (u: number, v: number) => Pt,
-  { floors, bays, lit = 0.3, courses = 30 }: { floors: number; bays: number; lit?: number; courses?: number },
+  {
+    floors,
+    bays,
+    lit = 0.3,
+    courses = 30,
+  }: { floors: number; bays: number; lit?: number; courses?: number },
 ) {
   for (let i = 1; i < courses; i++) {
     const v = i / courses;
@@ -69,7 +74,12 @@ function facade(
 }
 
 /** A low parapet with a coping along the edge of a roof, from a to b at roof height z. */
-function parapet(kit: SceneKit, a: readonly [number, number], b: readonly [number, number], z: number) {
+function parapet(
+  kit: SceneKit,
+  a: readonly [number, number],
+  b: readonly [number, number],
+  z: number,
+) {
   const t = 0.12;
   const [x0, y0] = a;
   const [x1, y1] = b;
@@ -104,7 +114,15 @@ function hutFace(kit: SceneKit) {
 }
 
 /** A door in a wall facing +y, standing open by `open` (0 shut, 1 swung fully in). */
-function door(kit: SceneKit, x0: number, x1: number, y: number, z: number, h: number, open: number) {
+function door(
+  kit: SceneKit,
+  x0: number,
+  x1: number,
+  y: number,
+  z: number,
+  h: number,
+  open: number,
+) {
   const { iso } = kit;
   if (open > 0.02)
     kit.face(iso.wallX(y + 0.002, x0, x1, z, z + h), { black: 0.8, green: 0.2 }, { outline: 0.4 });
@@ -113,7 +131,12 @@ function door(kit: SceneKit, x0: number, x1: number, y: number, z: number, h: nu
   const w = x1 - x0;
   const fx = x0 + Math.cos(a) * w;
   const fy = y - Math.sin(a) * w + 0.003;
-  const leaf = [iso.p(x0, y + 0.003, z), iso.p(fx, fy, z), iso.p(fx, fy, z + h), iso.p(x0, y + 0.003, z + h)];
+  const leaf = [
+    iso.p(x0, y + 0.003, z),
+    iso.p(fx, fy, z),
+    iso.p(fx, fy, z + h),
+    iso.p(x0, y + 0.003, z + h),
+  ];
   if (open < 0.98) kit.face(leaf, { green: 0.35, blue: 0.3, black: 0.4 }, { outline: 0.5 });
 }
 
@@ -181,7 +204,10 @@ const looped = (perf: (t: number) => ActorState, seen: (t: number) => boolean) =
   const tt = ((t % CHASE) + CHASE) % CHASE;
   return seen(tt) ? perf(tt) : null;
 };
-const smithTrack = looped(perform(SMITH, SMITH_BEATS, CHASE), (t) => t >= SMITH_T && t < SMITH_T + 3.95);
+const smithTrack = looped(
+  perform(SMITH, SMITH_BEATS, CHASE),
+  (t) => t >= SMITH_T && t < SMITH_T + 3.95,
+);
 
 /** Two officers out of the hut door, to the edge of the roof, pointing and shining a torch. */
 const COP_SPOTS: V3[] = [
@@ -300,11 +326,15 @@ export const rooftopEscape: SceneDef = {
             amp: 0,
           },
         );
-      kit.line([iso.p(fx + 0.5, y0, z + 0.5), iso.p(fx + 0.5, y0 + 1.3, z + 0.5)], 0.35, { amp: 0 });
+      kit.line([iso.p(fx + 0.5, y0, z + 0.5), iso.p(fx + 0.5, y0 + 1.3, z + 0.5)], 0.35, {
+        amp: 0,
+      });
       if (f < 4) {
         const zz = ((f + 1) / 5) * ROOF_A;
         const ya = f % 2 ? y0 + 1.3 : y0;
-        kit.line([iso.p(fx + 0.28, ya, z), iso.p(fx + 0.28, f % 2 ? 1.9 : 2.0, zz)], 0.5, { amp: 0 });
+        kit.line([iso.p(fx + 0.28, ya, z), iso.p(fx + 0.28, f % 2 ? 1.9 : 2.0, zz)], 0.5, {
+          amp: 0,
+        });
       }
     }
     // The drop ladder, hanging over the alley.
@@ -343,9 +373,19 @@ export const rooftopEscape: SceneDef = {
       kit.line([iso.p(px, py, tank.z0), iso.p(px, py, tank.z1)], 0.25, { amp: 0.1 });
     }
     for (const z of [tank.z0 + 0.3, tank.z0 + 0.8]) kit.line(arc(z, 16), 0.5, { amp: 0.05 });
-    kit.face(iso.circle([tank.x, tank.y, tank.z1], tank.r, 'xy', 28), { red: 0.3, green: 0.35, black: 0.15 });
-    const rim = iso.circle([tank.x, tank.y, tank.z1], tank.r * 1.05, 'xy', 28).filter((_, i) => i <= 14);
-    kit.face([...rim, iso.p(tank.x, tank.y, tank.z1 + 0.45)], { red: 0.35, green: 0.4, black: 0.35 });
+    kit.face(iso.circle([tank.x, tank.y, tank.z1], tank.r, 'xy', 28), {
+      red: 0.3,
+      green: 0.35,
+      black: 0.15,
+    });
+    const rim = iso
+      .circle([tank.x, tank.y, tank.z1], tank.r * 1.05, 'xy', 28)
+      .filter((_, i) => i <= 14);
+    kit.face([...rim, iso.p(tank.x, tank.y, tank.z1 + 0.45)], {
+      red: 0.35,
+      green: 0.4,
+      black: 0.35,
+    });
 
     kit.box(1.6, 0.2, ROOF_A, 2.5, 1.3, ROOF_A + 2.0, {
       top: { green: 0.3, blue: 0.2, black: 0.2 },
@@ -366,15 +406,21 @@ export const rooftopEscape: SceneDef = {
       right: BRICK_DARK,
     });
     for (let i = 1; i < 4; i++)
-      kit.line([iso.p(0.4 + i * 0.25, 2.3, ROOF_A + 0.35), iso.p(0.4 + i * 0.25, 3.2, ROOF_A + 0.35)], 0.3, {
-        amp: 0,
-      });
+      kit.line(
+        [iso.p(0.4 + i * 0.25, 2.3, ROOF_A + 0.35), iso.p(0.4 + i * 0.25, 3.2, ROOF_A + 0.35)],
+        0.3,
+        {
+          amp: 0,
+        },
+      );
     for (const [vx, vy] of [
       [1.9, 3.5],
       [0.5, 3.9],
     ] as const) {
       kit.box(vx, vy, ROOF_A, vx + 0.14, vy + 0.14, ROOF_A + 0.5, { black: 0.65, blue: 0.2 });
-      kit.box(vx - 0.05, vy - 0.05, ROOF_A + 0.5, vx + 0.19, vy + 0.19, ROOF_A + 0.56, { black: 0.8 });
+      kit.box(vx - 0.05, vy - 0.05, ROOF_A + 0.5, vx + 0.19, vy + 0.19, ROOF_A + 0.56, {
+        black: 0.8,
+      });
     }
     kit.line([iso.p(2.3, 1.6, ROOF_A), iso.p(2.3, 1.6, ROOF_A + 2.6)], 0.35, { amp: 0 });
     for (let i = 0; i < 4; i++) {
@@ -412,7 +458,11 @@ export const rooftopEscape: SceneDef = {
     });
     kit.box(6.17, 2.57, ROOF_B + 0.12, 6.23, 2.63, ROOF_B + 0.7, { black: 0.8 });
     const dish = iso.p(6.2, 2.6, ROOF_B + 0.85);
-    kit.face(ellipsePoints(dish[0], dish[1], 6, 8, 20, 0.5), { blue: 0.2, green: 0.1 }, { outline: 0.6 });
+    kit.face(
+      ellipsePoints(dish[0], dish[1], 6, 8, 20, 0.5),
+      { blue: 0.2, green: 0.1 },
+      { outline: 0.6 },
+    );
     for (let i = 0; i < 40; i++) {
       const p = iso.p(ALLEY.x1 + r() * (W - ALLEY.x1), 1.5 + r() * (B_FRONT - 1.6), ROOF_B);
       print.erase(polyPath(ellipsePoints(p[0], p[1], 0.35, 0.2, 6)));
@@ -457,7 +507,10 @@ export const rooftopEscape: SceneDef = {
           const ring = (sgn: number): Pt[] =>
             [0, 1, 2, 3, 4].map((k) => {
               const a = -0.6 + (k / 4) * 1.2;
-              return [hx + sgn * Math.cos(a) * (2 + i * 1.6), hy + Math.sin(a) * (2 + i * 1.6)] as const;
+              return [
+                hx + sgn * Math.cos(a) * (2 + i * 1.6),
+                hy + Math.sin(a) * (2 + i * 1.6),
+              ] as const;
             });
           kit.line(ring(1), 0.35, { amp: 0.05, ink: 'green' });
           kit.line(ring(-1), 0.35, { amp: 0.05, ink: 'green' });
@@ -520,7 +573,10 @@ export const rooftopEscape: SceneDef = {
           { knockout: false, seed: 7 },
         );
         print.erase(polyPath(ellipsePoints(at[0], at[1], 2.4, 1.6, 10)));
-        print.fill(polyPath(ellipsePoints(at[0], at[1], 1.8, 1.2, 10)), red ? { red: 1 } : { blue: 1 });
+        print.fill(
+          polyPath(ellipsePoints(at[0], at[1], 1.8, 1.2, 10)),
+          red ? { red: 1 } : { blue: 1 },
+        );
       },
     },
     // The police: out of the hut door after the agent, to the edge, and back.

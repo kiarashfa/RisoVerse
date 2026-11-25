@@ -122,7 +122,9 @@ export class Catalogue {
   /** Arrow keys move focus between live plates in reading order. */
   private onKey(e: KeyboardEvent): void {
     if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
-    const links = this.plates.map((p) => p.plate.el).filter((el) => el instanceof HTMLAnchorElement);
+    const links = this.plates
+      .map((p) => p.plate.el)
+      .filter((el) => el instanceof HTMLAnchorElement);
     if (!links.length) return;
     const i = links.indexOf(document.activeElement as HTMLAnchorElement);
     const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
@@ -133,7 +135,8 @@ export class Catalogue {
 
   /** Eases the whole sheet into the plate, then follows the link. */
   private enter(e: MouseEvent, s: PlateState): void {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
     const href = (s.plate.el as HTMLAnchorElement).href;
     if (this.opts.reducedMotion) return;
     e.preventDefault();
@@ -189,7 +192,8 @@ export class Catalogue {
       if (swatches) {
         const tile = swatchStrip(0, 0, palette, 10);
         const [img] = await bakeFurniture([tile], palette, this.dpr, this.pool);
-        if (img) s.swatches = { image: img.image, rect: { x: 0, y: 0, w: tile.rect.w, h: tile.rect.h } };
+        if (img)
+          s.swatches = { image: img.image, rect: { x: 0, y: 0, w: tile.rect.w, h: tile.rect.h } };
       }
       const art = s.plate.art.getBoundingClientRect();
       const ext = sceneExtent(scene);
@@ -235,7 +239,9 @@ export class Catalogue {
     const pattern = ctx.createPattern(paperTile(tileScale) as CanvasImageSource, 'repeat');
     if (pattern) {
       // Paper scrolls with the document, as a printed sheet would.
-      pattern.setTransform(new DOMMatrix().translateSelf(-sx, -sy).scaleSelf(1 / tileScale, 1 / tileScale));
+      pattern.setTransform(
+        new DOMMatrix().translateSelf(-sx, -sy).scaleSelf(1 / tileScale, 1 / tileScale),
+      );
       ctx.fillStyle = pattern;
     }
     ctx.fillRect(0, 0, W, H);
@@ -243,7 +249,12 @@ export class Catalogue {
     ctx.globalCompositeOperation = 'multiply';
 
     const sheetR = this.opts.sheet.getBoundingClientRect();
-    const sheet: Rect = { x: sheetR.left + sx, y: sheetR.top + sy, w: sheetR.width, h: sheetR.height };
+    const sheet: Rect = {
+      x: sheetR.left + sx,
+      y: sheetR.top + sy,
+      w: sheetR.width,
+      h: sheetR.height,
+    };
     const pal = this.opts.palette;
     // Sheet registration: crop marks at the corners, crosshairs on the edge midpoints.
     this.cropMarks(sheet, 16, 30, pal, 1);
@@ -256,7 +267,13 @@ export class Catalogue {
       this.crosshair(x, y, 7, pal);
     if (this.sheetSwatch) {
       const r = this.sheetSwatch.rect;
-      ctx.drawImage(this.sheetSwatch.image, sheet.x + sheet.w - r.w - 30, sheet.y + sheet.h - 34, r.w, r.h);
+      ctx.drawImage(
+        this.sheetSwatch.image,
+        sheet.x + sheet.w - r.w - 30,
+        sheet.y + sheet.h - 34,
+        r.w,
+        r.h,
+      );
     }
 
     for (const s of this.plates) {
@@ -384,7 +401,10 @@ export class Catalogue {
   private crosshair(x: number, y: number, r: number, palette: Palette): void {
     const circle: Pt[] = [];
     for (let i = 0; i <= 36; i++)
-      circle.push([x + Math.cos((i / 36) * Math.PI * 2) * r, y + Math.sin((i / 36) * Math.PI * 2) * r]);
+      circle.push([
+        x + Math.cos((i / 36) * Math.PI * 2) * r,
+        y + Math.sin((i / 36) * Math.PI * 2) * r,
+      ]);
     this.registration(circle, palette, 1, 0.7, 30);
     this.registration(
       [

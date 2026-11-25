@@ -80,8 +80,20 @@ export function crt(
       left: body,
       right: shade,
     });
-    kit.box(cx, cy - w / 2, z, cx + d * 0.42, cy + w / 2, z + h, { top: body, left: shade, right: body });
-    const g = sideQuad(kit, '+x', cx + d * 0.42, cy - w * 0.38, cy + w * 0.38, z + h * 0.16, z + h * 0.86);
+    kit.box(cx, cy - w / 2, z, cx + d * 0.42, cy + w / 2, z + h, {
+      top: body,
+      left: shade,
+      right: body,
+    });
+    const g = sideQuad(
+      kit,
+      '+x',
+      cx + d * 0.42,
+      cy - w * 0.38,
+      cy + w * 0.38,
+      z + h * 0.16,
+      z + h * 0.86,
+    );
     kit.face(g, glass, { outline: 0.6 });
     return { glass: g, screen: quadMap(g) };
   }
@@ -90,8 +102,20 @@ export function crt(
     left: body,
     right: shade,
   });
-  kit.box(cx - w / 2, cy, z, cx + w / 2, cy + d * 0.42, z + h, { top: body, left: body, right: shade });
-  const g = sideQuad(kit, '+y', cy + d * 0.42, cx - w * 0.38, cx + w * 0.38, z + h * 0.16, z + h * 0.86);
+  kit.box(cx - w / 2, cy, z, cx + w / 2, cy + d * 0.42, z + h, {
+    top: body,
+    left: body,
+    right: shade,
+  });
+  const g = sideQuad(
+    kit,
+    '+y',
+    cy + d * 0.42,
+    cx - w * 0.38,
+    cx + w * 0.38,
+    z + h * 0.16,
+    z + h * 0.86,
+  );
   kit.face(g, glass, { outline: 0.6 });
   return { glass: g, screen: quadMap(g) };
 }
@@ -170,7 +194,8 @@ export function papers(kit: SceneKit, x: number, y: number, z: number, n = 3, sp
     const hh = 0.148;
     const c = Math.cos(a);
     const s = Math.sin(a);
-    const corner = (u: number, v: number) => kit.iso.p(px + u * c - v * s, py + u * s + v * c, z + i * 0.002);
+    const corner = (u: number, v: number) =>
+      kit.iso.p(px + u * c - v * s, py + u * s + v * c, z + i * 0.002);
     kit.face(
       [corner(-hw, -hh), corner(hw, -hh), corner(hw, hh), corner(-hw, hh)],
       {},
@@ -184,7 +209,12 @@ export function papers(kit: SceneKit, x: number, y: number, z: number, n = 3, sp
 }
 
 /** Vertical tongue-and-groove planks across a wall face given as a quad map. */
-export function planks(kit: SceneKit, wall: (u: number, v: number) => Pt, count: number, w = 0.3): void {
+export function planks(
+  kit: SceneKit,
+  wall: (u: number, v: number) => Pt,
+  count: number,
+  w = 0.3,
+): void {
   for (let i = 1; i < count; i++) {
     const u = i / count;
     kit.line([wall(u, 0), wall(u, 1)], w, { amp: 0.2, taper: 0.02 });
@@ -248,17 +278,26 @@ export function rbox(
 ): Partial<Record<BoxSide, Pt[]>> {
   const c = Math.cos(yaw);
   const s = Math.sin(yaw);
-  const at = (u: number, v: number, z: number): Pt => kit.iso.p(cx + u * c - v * s, cy + u * s + v * c, z);
+  const at = (u: number, v: number, z: number): Pt =>
+    kit.iso.p(cx + u * c - v * s, cy + u * s + v * c, z);
   const hw = w / 2;
   const hd = d / 2;
   const sides: { side: BoxSide; n: readonly [number, number]; q: Pt[] }[] = [
-    { side: '+x', n: [c, s], q: [at(hw, -hd, z0), at(hw, hd, z0), at(hw, hd, z0 + h), at(hw, -hd, z0 + h)] },
+    {
+      side: '+x',
+      n: [c, s],
+      q: [at(hw, -hd, z0), at(hw, hd, z0), at(hw, hd, z0 + h), at(hw, -hd, z0 + h)],
+    },
     {
       side: '-x',
       n: [-c, -s],
       q: [at(-hw, hd, z0), at(-hw, -hd, z0), at(-hw, -hd, z0 + h), at(-hw, hd, z0 + h)],
     },
-    { side: '+y', n: [-s, c], q: [at(hw, hd, z0), at(-hw, hd, z0), at(-hw, hd, z0 + h), at(hw, hd, z0 + h)] },
+    {
+      side: '+y',
+      n: [-s, c],
+      q: [at(hw, hd, z0), at(-hw, hd, z0), at(-hw, hd, z0 + h), at(hw, hd, z0 + h)],
+    },
     {
       side: '-y',
       n: [s, -c],
@@ -296,7 +335,13 @@ export function turned(
 }
 
 /** The backrest of an office chair, on the side away from where the sitter faces. */
-export function officeChairBack(kit: SceneKit, x: number, y: number, yaw: number, tones: Tones): void {
+export function officeChairBack(
+  kit: SceneKit,
+  x: number,
+  y: number,
+  yaw: number,
+  tones: Tones,
+): void {
   const at = turned(x, y, yaw);
   // A low back: it should hide the small of the back, never the sitter.
   const [bx, by] = at(0, -0.26);
@@ -318,8 +363,14 @@ export function openBox(
   const inside: Tones = { red: 0.35, green: 0.35, black: 0.4 };
   const { iso } = kit;
   kit.face(iso.floor(x, y, x + w, y + d, z + h), inside, { outline: 0.4 });
-  kit.box(x, y, z, x + w, y + d, z + h * 0.999, { top: inside, left: card, right: { ...card, black: 0.2 } });
-  kit.face(iso.floor(x + 0.02, y + 0.02, x + w - 0.02, y + d - 0.02, z + h), inside, { outline: 0.3 });
+  kit.box(x, y, z, x + w, y + d, z + h * 0.999, {
+    top: inside,
+    left: card,
+    right: { ...card, black: 0.2 },
+  });
+  kit.face(iso.floor(x + 0.02, y + 0.02, x + w - 0.02, y + d - 0.02, z + h), inside, {
+    outline: 0.3,
+  });
   // Flaps folded out on the near sides.
   kit.face(
     [
@@ -344,7 +395,13 @@ export function openBox(
 }
 
 /** A mug on a surface at height z. */
-export function mug(kit: SceneKit, x: number, y: number, z: number, tones: Tones = { red: 0.05 }): void {
+export function mug(
+  kit: SceneKit,
+  x: number,
+  y: number,
+  z: number,
+  tones: Tones = { red: 0.05 },
+): void {
   const { iso } = kit;
   const r = 0.042;
   const side = [
@@ -355,7 +412,11 @@ export function mug(kit: SceneKit, x: number, y: number, z: number, tones: Tones
       .reverse(),
   ];
   kit.face(side, tones, { outline: 0.4 });
-  kit.face(iso.circle([x, y, z + 0.1], r, 'xy', 16), { red: 0.5, green: 0.6, black: 0.5 }, { outline: 0.4 });
+  kit.face(
+    iso.circle([x, y, z + 0.1], r, 'xy', 16),
+    { red: 0.5, green: 0.6, black: 0.5 },
+    { outline: 0.4 },
+  );
   kit.line(
     [
       iso.p(x + r, y + 0.01, z + 0.08),
@@ -412,9 +473,13 @@ export function mouse(kit: SceneKit, x: number, y: number, z: number): void {
     { outline: 0.3 },
   );
   const p = kit.iso.p(x, y, z + 0.02);
-  kit.face(ellipsePoints(p[0], p[1], 1.8 * (kit.iso.k / 48), 1.2 * (kit.iso.k / 48), 14, 0.45), BEIGE_PART, {
-    outline: 0.3,
-  });
+  kit.face(
+    ellipsePoints(p[0], p[1], 1.8 * (kit.iso.k / 48), 1.2 * (kit.iso.k / 48), 14, 0.45),
+    BEIGE_PART,
+    {
+      outline: 0.3,
+    },
+  );
 }
 
 const BEIGE_PART: Tones = { red: 0.16, green: 0.22, black: 0.1 };
@@ -422,7 +487,12 @@ const BEIGE_PART: Tones = { red: 0.16, green: 0.22, black: 0.1 };
 /** Magazines lying in a fan. */
 export function magazines(kit: SceneKit, x: number, y: number, z: number, n = 4): void {
   const r = kit.fixed;
-  const covers: Tones[] = [{ red: 0.6 }, { blue: 0.5 }, { green: 0.4, red: 0.2 }, { red: 0.3, black: 0.3 }];
+  const covers: Tones[] = [
+    { red: 0.6 },
+    { blue: 0.5 },
+    { green: 0.4, red: 0.2 },
+    { red: 0.3, black: 0.3 },
+  ];
   for (let i = 0; i < n; i++) {
     const a = (r() - 0.5) * 0.6;
     const at = turned(x + (r() - 0.5) * 0.05, y + (r() - 0.5) * 0.05, a);
@@ -459,7 +529,8 @@ export function gearBox(
   const m = quadMap(sideQuad(kit, '+y', y + d, x, x + w, z, z + h));
   const out: Pt[] = [];
   for (let i = 0; i < lamps; i++) out.push(m(0.15 + (i / Math.max(1, lamps - 1)) * 0.3, 0.35));
-  for (let i = 0; i < 5; i++) kit.line([m(0.55, 0.3 + i * 0.1), m(0.9, 0.3 + i * 0.1)], 0.2, { amp: 0 });
+  for (let i = 0; i < 5; i++)
+    kit.line([m(0.55, 0.3 + i * 0.1), m(0.9, 0.3 + i * 0.1)], 0.2, { amp: 0 });
   return out;
 }
 
@@ -496,13 +567,31 @@ export function wingChair(
   }: WingChairOptions = {},
 ): { behind: () => void; front: () => void; all: () => void } {
   const at = turned(cx, cy, yaw);
-  type Part = { name: string; u: number; v: number; z: number; w: number; d: number; h: number; t: Tones };
+  type Part = {
+    name: string;
+    u: number;
+    v: number;
+    z: number;
+    w: number;
+    d: number;
+    h: number;
+    t: Tones;
+  };
   const parts: Part[] = [
     ...[-0.33, 0.33].flatMap((u) =>
       [-0.3, 0.3].map((v) => ({ name: 'leg', u, v, z: 0, w: 0.07, d: 0.07, h: 0.1, t: wood })),
     ),
     { name: 'base', u: 0, v: 0, z: 0.1, w: 0.8, d: 0.74, h: 0.32, t: leather },
-    { name: 'cushion', u: 0, v: 0.04, z: 0.42, w: 0.58, d: 0.6, h: 0.08, t: { ...leather, black: 0.05 } },
+    {
+      name: 'cushion',
+      u: 0,
+      v: 0.04,
+      z: 0.42,
+      w: 0.58,
+      d: 0.6,
+      h: 0.08,
+      t: { ...leather, black: 0.05 },
+    },
     { name: 'back', u: 0, v: -0.3, z: 0.42, w: 0.8, d: 0.16, h: 0.78, t: leather },
     { name: 'wingL', u: -0.33, v: -0.12, z: 0.62, w: 0.14, d: 0.42, h: 0.5, t: leather },
     { name: 'wingR', u: 0.33, v: -0.12, z: 0.62, w: 0.14, d: 0.42, h: 0.5, t: leather },

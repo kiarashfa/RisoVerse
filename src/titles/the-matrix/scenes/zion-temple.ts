@@ -101,9 +101,13 @@ export const zionTemple: SceneDef = {
       for (let i = 0; i < 14; i++) {
         const u = r();
         const v = r();
-        kit.line([m(u, v), m(u + (r() - 0.5) * 0.15, v + 0.08), m(u + (r() - 0.5) * 0.2, v + 0.16)], 0.4, {
-          amp: 0.3,
-        });
+        kit.line(
+          [m(u, v), m(u + (r() - 0.5) * 0.15, v + 0.08), m(u + (r() - 0.5) * 0.2, v + 0.16)],
+          0.4,
+          {
+            amp: 0.3,
+          },
+        );
       }
     // Firelight up the walls and across the floor.
     for (const f of FIRES) {
@@ -139,10 +143,14 @@ export const zionTemple: SceneDef = {
       );
       if (i === 2) kit.line([...pts, pts[0]!], 0.5, { amp: 0.1, ink: 'red' });
       else
-        kit.line([back(0.08 + i * 0.05, 0.2), back(0.1 + i * 0.05, 0.26), back(0.09 + i * 0.05, 0.3)], 0.5, {
-          amp: 0.2,
-          ink: 'red',
-        });
+        kit.line(
+          [back(0.08 + i * 0.05, 0.2), back(0.1 + i * 0.05, 0.26), back(0.09 + i * 0.05, 0.3)],
+          0.5,
+          {
+            amp: 0.2,
+            ink: 'red',
+          },
+        );
     }
   },
   motion: [
@@ -152,11 +160,27 @@ export const zionTemple: SceneDef = {
       { t: 0, pose: STAND, at: [3.0, 0.45, LEDGE.z], yaw: 0.6 },
       {
         t: 2.0,
-        pose: { ...STAND, lSwing: 2.4, rSwing: 2.3, lOut: 0.6, rOut: 0.6, lElbow: 0.3, rElbow: 0.3 },
+        pose: {
+          ...STAND,
+          lSwing: 2.4,
+          rSwing: 2.3,
+          lOut: 0.6,
+          rOut: 0.6,
+          lElbow: 0.3,
+          rElbow: 0.3,
+        },
       },
       {
         t: 6.0,
-        pose: { ...STAND, lSwing: 2.4, rSwing: 2.3, lOut: 0.6, rOut: 0.6, lElbow: 0.3, rElbow: 0.3 },
+        pose: {
+          ...STAND,
+          lSwing: 2.4,
+          rSwing: 2.3,
+          lOut: 0.6,
+          rOut: 0.6,
+          lElbow: 0.3,
+          rElbow: 0.3,
+        },
       },
       { t: 7.5, pose: STAND },
       { t: 12.0, pose: { ...STAND, rSwing: 1.2, rElbow: 0.3 } },
@@ -174,7 +198,10 @@ export const zionTemple: SceneDef = {
         for (let i = 0; i < 16; i++) {
           const v = ((t / 4) * 1.5 + i / 16) % 1;
           const p = kit.iso.p(0.8 + ((i * 0.37) % 4.6), 1.6 + ((i * 0.53) % 2.4), 0.8 + v * 2.2);
-          kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 0.5, 0.5, 6)), { red: 0.6, green: 0.5 });
+          kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 0.5, 0.5, 6)), {
+            red: 0.6,
+            green: 0.5,
+          });
         }
       },
     },

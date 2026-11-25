@@ -69,13 +69,27 @@ export function travel(a: V3, b: V3, t0: number, t1: number, o: TravelOptions = 
     const u = i / n;
     const t = t0 + (t1 - t0) * u;
     const legs = sampleClip(clip, (o.backward ? -t : t) * rate);
-    out.push({ t, pose: o.upper ? onLegs(o.upper, legs) : legs, at: mix(a, b, u), yaw, ease: 'linear' });
+    out.push({
+      t,
+      pose: o.upper ? onLegs(o.upper, legs) : legs,
+      at: mix(a, b, u),
+      yaw,
+      ease: 'linear',
+    });
   }
   return out;
 }
 
 /** A ballistic jump from `a` to `b` (z included) in `pose`, a beat every 0.08 s. */
-export function leap(a: V3, b: V3, t0: number, t1: number, p: Pose, yaw = facing(a, b), g = 9.8): Beat[] {
+export function leap(
+  a: V3,
+  b: V3,
+  t0: number,
+  t1: number,
+  p: Pose,
+  yaw = facing(a, b),
+  g = 9.8,
+): Beat[] {
   const T = t1 - t0;
   const vz = (b[2] - a[2] + (g * T * T) / 2) / T;
   const out: Beat[] = [];
@@ -113,7 +127,14 @@ export const TUCK: Pose = {
  * A forward roll from `a` to `b` on a surface at their height: the tucked body turns once
  * over, lifted each moment so its lowest point just touches the surface.
  */
-export function roll(a: V3, b: V3, t0: number, t1: number, body?: Body, yaw = facing(a, b)): Beat[] {
+export function roll(
+  a: V3,
+  b: V3,
+  t0: number,
+  t1: number,
+  body?: Body,
+  yaw = facing(a, b),
+): Beat[] {
   const out: Beat[] = [];
   const n = Math.max(6, Math.ceil((t1 - t0) / 0.06));
   for (let i = 0; i <= n; i++) {
@@ -124,7 +145,13 @@ export function roll(a: V3, b: V3, t0: number, t1: number, body?: Body, yaw = fa
     // Joints sit inside the body volumes: keep the lowest about a limb's girth off the surface.
     const lift = 0.09 - low;
     const at = mix(a, b, u);
-    out.push({ t: t0 + (t1 - t0) * u, pose: p, at: [at[0], at[1], at[2] + lift], yaw, ease: 'linear' });
+    out.push({
+      t: t0 + (t1 - t0) * u,
+      pose: p,
+      at: [at[0], at[1], at[2] + lift],
+      yaw,
+      ease: 'linear',
+    });
   }
   return out;
 }

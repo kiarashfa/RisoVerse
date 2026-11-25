@@ -39,7 +39,14 @@ export function normals(pts: readonly Pt[], closed: boolean): Pt[] {
   });
 }
 
-export function ellipsePoints(cx: number, cy: number, rx: number, ry: number, n = 40, rot = 0): Pt[] {
+export function ellipsePoints(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  n = 40,
+  rot = 0,
+): Pt[] {
   const out: Pt[] = [];
   const c = Math.cos(rot);
   const s = Math.sin(rot);
@@ -65,7 +72,8 @@ export function rectPoints(x: number, y: number, w: number, h: number): Pt[] {
 export function hull(points: readonly Pt[]): Pt[] {
   const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (p.length < 3) return p;
-  const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const cross = (o: Pt, a: Pt, b: Pt) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: Pt[] = [];
   for (const q of p) {
     while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, q) <= 0)

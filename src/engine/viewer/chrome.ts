@@ -9,7 +9,12 @@ import { Print } from '../ink/print';
 import { runScreen } from '../ink/screen';
 import { strokeOutline } from '../line/stroke';
 
-function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr: number): CanvasRenderingContext2D {
+function sizeCanvas(
+  c: HTMLCanvasElement,
+  w: number,
+  h: number,
+  dpr: number,
+): CanvasRenderingContext2D {
   c.width = Math.max(1, Math.round(w * dpr));
   c.height = Math.max(1, Math.round(h * dpr));
   c.style.width = `${w}px`;
@@ -117,7 +122,10 @@ export function printOrnament(c: HTMLCanvasElement, w: number, ink: InkSpec, dpr
     ink.id,
   );
   print.fill(polyPath(diamond), { [ink.id]: 0.55 });
-  print.ink(polyPath(strokeOutline(diamond, { w: 0.8, seed: 3, amp: 0.1, closed: true, taper: 0 })), ink.id);
+  print.ink(
+    polyPath(strokeOutline(diamond, { w: 0.8, seed: 3, amp: 0.1, closed: true, taper: 0 })),
+    ink.id,
+  );
   screenInto(ctx, print, null);
 }
 
@@ -139,7 +147,10 @@ export function printBackArrow(
       m + Math.sin((i / 40) * Math.PI * 2) * (m - 3),
     ]);
   print.fill(polyPath(disc), { [accent.id]: 0.18 });
-  print.ink(polyPath(strokeOutline(disc, { w: 1, seed: 4, amp: 0.2, closed: true, taper: 0 })), key.id);
+  print.ink(
+    polyPath(strokeOutline(disc, { w: 1, seed: 4, amp: 0.2, closed: true, taper: 0 })),
+    key.id,
+  );
   const s = size / 44;
   print.ink(
     polyPath(
@@ -196,7 +207,10 @@ export function printTransport(
       m + Math.sin((i / 40) * Math.PI * 2) * (m - 2.5),
     ]);
   print.fill(polyPath(disc), { [accent.id]: 0.18 });
-  print.ink(polyPath(strokeOutline(disc, { w: 0.9, seed: 4, amp: 0.2, closed: true, taper: 0 })), key.id);
+  print.ink(
+    polyPath(strokeOutline(disc, { w: 0.9, seed: 4, amp: 0.2, closed: true, taper: 0 })),
+    key.id,
+  );
   const u = size / 36;
   const tri = (x: number, dir: 1 | -1, h: number): Pt[] => [
     [x * u, (18 - h) * u],
@@ -205,7 +219,10 @@ export function printTransport(
   ];
   const solid = (pts: Pt[], seed: number) => {
     print.fill(polyPath(pts), { [key.id]: 1 });
-    print.ink(polyPath(strokeOutline(pts, { w: 1.1 * u, seed, amp: 0.15, closed: true, taper: 0 })), key.id);
+    print.ink(
+      polyPath(strokeOutline(pts, { w: 1.1 * u, seed, amp: 0.15, closed: true, taper: 0 })),
+      key.id,
+    );
   };
   const bar = (x: number, seed: number) =>
     solid(

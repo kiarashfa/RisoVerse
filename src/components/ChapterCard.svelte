@@ -1,7 +1,12 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import type { InkSpec } from '@engine/ink/inks';
-  import { printCardStock, printOrnament, printTransport, type TransportGlyph } from '@engine/viewer/chrome';
+  import {
+    printCardStock,
+    printOrnament,
+    printTransport,
+    type TransportGlyph,
+  } from '@engine/viewer/chrome';
   import { viewerActions, viewerState } from '@engine/viewer/state';
   import { roman } from '@engine/math';
   import type { CardScene } from './types';
@@ -84,13 +89,16 @@
       {#if scene.pull.kind === 'quote'}
         <blockquote class="pull">
           <p>
-            <span class="hang" aria-hidden="true">“</span><span class="drop">{scene.pull.text.charAt(0)}</span
+            <span class="hang" aria-hidden="true">“</span><span class="drop"
+              >{scene.pull.text.charAt(0)}</span
             >{scene.pull.text.slice(1)}”
           </p>
           <cite class="attr">{scene.pull.by}</cite>
         </blockquote>
       {:else}
-        <p class="pull"><span class="drop">{scene.pull.text.charAt(0)}</span>{scene.pull.text.slice(1)}</p>
+        <p class="pull">
+          <span class="drop">{scene.pull.text.charAt(0)}</span>{scene.pull.text.slice(1)}
+        </p>
       {/if}
       <div class="transport">
         <button

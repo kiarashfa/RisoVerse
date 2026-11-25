@@ -21,7 +21,8 @@ export const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1)
 
 /** Converts 1..3999 to lower-case roman numerals. */
 export function roman(n: number): string {
-  if (!Number.isInteger(n) || n < 1 || n > 3999) throw new RangeError(`roman(): ${n} is out of range`);
+  if (!Number.isInteger(n) || n < 1 || n > 3999)
+    throw new RangeError(`roman(): ${n} is out of range`);
   const table: [number, string][] = [
     [1000, 'm'],
     [900, 'cm'],

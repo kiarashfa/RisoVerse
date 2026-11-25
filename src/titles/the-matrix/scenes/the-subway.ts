@@ -100,7 +100,8 @@ const HEADLOCK: Pose = pose({
 });
 const NECK_ROLL: Pose = pose({ ...STAND, tilt: 0.35, nod: 0.1 });
 
-const pelvisUp = (q: Pose, yaw: number) => placedJoints(q, [0, 0, 0], yaw, NEO_RED_PILL.body).pelvis[2];
+const pelvisUp = (q: Pose, yaw: number) =>
+  placedJoints(q, [0, 0, 0], yaw, NEO_RED_PILL.body).pelvis[2];
 /** Out of the pit in a backflip: the pelvis flies the arc, the body turns once over. */
 function flipOut(a: V3, b: V3, t0: number, t1: number, yaw: number): Beat[] {
   const g = 9.8;
@@ -208,11 +209,27 @@ const smithTrack = perform(SMITH, smithBeats, LOOP);
 /** The platform block and its edge, which hide whatever stands down in the pit behind it. */
 function platform(kit: SceneKit): void {
   const { iso } = kit;
-  kit.box(0, EDGE, 0, W, D, PZ, { top: CONCRETE, left: TILE_DIRTY, right: TILE_DIRTY }, { outline: 0.6 });
+  kit.box(
+    0,
+    EDGE,
+    0,
+    W,
+    D,
+    PZ,
+    { top: CONCRETE, left: TILE_DIRTY, right: TILE_DIRTY },
+    { outline: 0.6 },
+  );
   // The pale safety strip along the edge, and the slabs of the floor.
-  kit.face(iso.floor(0, EDGE, W, EDGE + 0.22, PZ + 0.002), { green: 0.1, red: 0.08 }, { outline: 0.3 });
+  kit.face(
+    iso.floor(0, EDGE, W, EDGE + 0.22, PZ + 0.002),
+    { green: 0.1, red: 0.08 },
+    { outline: 0.3 },
+  );
   for (let x = 0.75; x < W; x += 0.75)
-    kit.line([iso.p(x, EDGE + 0.22, PZ + 0.003), iso.p(x, D, PZ + 0.003)], 0.25, { amp: 0, taper: 0 });
+    kit.line([iso.p(x, EDGE + 0.22, PZ + 0.003), iso.p(x, D, PZ + 0.003)], 0.25, {
+      amp: 0,
+      taper: 0,
+    });
   for (let k = 0; k < 18; k++) {
     const x = ((k * 37) % 63) / 10;
     const y = EDGE + 0.4 + ((k * 23) % 25) / 10;
@@ -291,7 +308,12 @@ function car(kit: SceneKit, x0: number, x1: number, carStart: number, nose: bool
   // The body and its bevelled roof.
   kit.box(x0, y0, 0.62, x1, y1, 2.7, { top: CAR, left: CAR, right: CAR_DARK }, { outline: 0.6 });
   kit.face(
-    [iso.p(x0, y1, 2.7), iso.p(x1, y1, 2.7), iso.p(x1, y1 - 0.22, 2.95), iso.p(x0, y1 - 0.22, 2.95)],
+    [
+      iso.p(x0, y1, 2.7),
+      iso.p(x1, y1, 2.7),
+      iso.p(x1, y1 - 0.22, 2.95),
+      iso.p(x0, y1 - 0.22, 2.95),
+    ],
     { black: 0.1, blue: 0.08 },
     { outline: 0.5 },
   );
@@ -308,12 +330,22 @@ function car(kit: SceneKit, x0: number, x1: number, carStart: number, nose: bool
   for (const vx of [carStart + 1.0, carStart + 2.9]) {
     const [a, b] = inCar(vx, vx + 0.5);
     if (b - a > 0.02)
-      kit.box(a, y0 + 0.35, 2.95, b, y1 - 0.45, 3.06, { black: 0.35, blue: 0.1 }, { outline: 0.35 });
+      kit.box(
+        a,
+        y0 + 0.35,
+        2.95,
+        b,
+        y1 - 0.45,
+        3.06,
+        { black: 0.35, blue: 0.1 },
+        { outline: 0.35 },
+      );
   }
   const yf = y1 + 0.002;
   // Fluting on the lower panels and a rub rail.
   for (let fx = carStart + 0.04; fx < carStart + CAR_L; fx += 0.07)
-    if (fx > x0 && fx < x1) kit.line([iso.p(fx, yf, 0.66), iso.p(fx, yf, 1.32)], 0.18, { amp: 0, taper: 0 });
+    if (fx > x0 && fx < x1)
+      kit.line([iso.p(fx, yf, 0.66), iso.p(fx, yf, 1.32)], 0.18, { amp: 0, taper: 0 });
   kit.line([iso.p(x0, yf, 1.36), iso.p(x1, yf, 1.36)], 0.8, { amp: 0, taper: 0 });
   // The window band between the doors, and the two pairs of doors.
   const doors = [carStart + 0.75, carStart + CAR_L - 1.55];
@@ -321,14 +353,22 @@ function car(kit: SceneKit, x0: number, x1: number, carStart: number, nose: bool
     const wa = [carStart + 0.12, carStart + 1.68, carStart + 2.22, carStart + CAR_L - 0.7][k]!;
     const [a, b] = inCar(wa, wa + (k === 1 || k === 2 ? 0.45 : 0.5));
     if (b - a < 0.03) continue;
-    kit.face([iso.p(b, yf, 1.55), iso.p(a, yf, 1.55), iso.p(a, yf, 2.32), iso.p(b, yf, 2.32)], GLASS, {
-      outline: 0.45,
-    });
-    kit.line([iso.p(a + 0.02, yf + 0.001, 2.25), iso.p(Math.min(b, a + 0.25), yf + 0.001, 1.65)], 0.3, {
-      amp: 0,
-      taper: 0.5,
-      ink: 'blue',
-    });
+    kit.face(
+      [iso.p(b, yf, 1.55), iso.p(a, yf, 1.55), iso.p(a, yf, 2.32), iso.p(b, yf, 2.32)],
+      GLASS,
+      {
+        outline: 0.45,
+      },
+    );
+    kit.line(
+      [iso.p(a + 0.02, yf + 0.001, 2.25), iso.p(Math.min(b, a + 0.25), yf + 0.001, 1.65)],
+      0.3,
+      {
+        amp: 0,
+        taper: 0.5,
+        ink: 'blue',
+      },
+    );
   }
   for (const dx of doors) {
     const [a, b] = inCar(dx, dx + 0.8);
@@ -445,7 +485,16 @@ export const theSubway: SceneDef = {
     // ---- The track bed: ballast, sleepers, the running rails and the third rail.
     kit.face(iso.floor(0, 0, W, EDGE), BED);
     for (let x = 0.1; x < W; x += 0.32)
-      kit.box(x, 0.35, 0, x + 0.16, 1.35, 0.06, { red: 0.4, green: 0.3, black: 0.5 }, { outline: 0.3 });
+      kit.box(
+        x,
+        0.35,
+        0,
+        x + 0.16,
+        1.35,
+        0.06,
+        { red: 0.4, green: 0.3, black: 0.5 },
+        { outline: 0.3 },
+      );
     for (const y of RAIL_Y)
       kit.box(0, y - 0.03, 0.06, W, y + 0.03, 0.14, { black: 0.55, blue: 0.2 }, { outline: 0.35 });
     kit.box(0, 0.12, 0.05, W, 0.2, 0.2, { black: 0.4, red: 0.2 }, { outline: 0.3 });
@@ -486,7 +535,9 @@ export const theSubway: SceneDef = {
       for (let k = 0; k < 4; k++) {
         const pts: Pt[] = [];
         for (let j = 0; j < 7; j++)
-          pts.push(iso.p(x0 - 0.1 + k * 0.32 + j * 0.06, 0.006, 1.0 + ((j * 7 + k * 3 + i) % 5) * 0.12));
+          pts.push(
+            iso.p(x0 - 0.1 + k * 0.32 + j * 0.06, 0.006, 1.0 + ((j * 7 + k * 3 + i) % 5) * 0.12),
+          );
         kit.line(pts, 0.5, { amp: 0.25, taper: 0.4, ink: k % 2 ? 'red' : 'blue' });
       }
     }
@@ -601,7 +652,8 @@ export const theSubway: SceneDef = {
         platform(kit);
         dressing(kit);
       },
-      cover: (kit, t, s) => nearer(kit, t, s.at, [(tt) => (smithOnPlatform(tt) ? smithTrack(tt) : null)]),
+      cover: (kit, t, s) =>
+        nearer(kit, t, s.at, [(tt) => (smithOnPlatform(tt) ? smithTrack(tt) : null)]),
     }),
     // Newspaper blowing down the platform in the draught.
     {

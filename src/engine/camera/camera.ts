@@ -72,7 +72,11 @@ export class Camera {
   /** Drags by a screen delta. */
   panBy(dx: number, dy: number): void {
     this.flight = null;
-    this.view = { ...this.view, x: this.view.x - dx / this.view.zoom, y: this.view.y - dy / this.view.zoom };
+    this.view = {
+      ...this.view,
+      x: this.view.x - dx / this.view.zoom,
+      y: this.view.y - dy / this.view.zoom,
+    };
   }
 
   /** Releases a drag with a screen velocity in px/ms. */
@@ -123,7 +127,8 @@ export class Camera {
       const e = easeInOutCubic(t);
       const z = Math.exp(lerp(Math.log(f.from.zoom), Math.log(f.to.zoom), e));
       // A gentle pull-back mid-flight keeps long moves legible.
-      const dist = Math.hypot(f.to.x - f.from.x, f.to.y - f.from.y) * Math.min(f.from.zoom, f.to.zoom);
+      const dist =
+        Math.hypot(f.to.x - f.from.x, f.to.y - f.from.y) * Math.min(f.from.zoom, f.to.zoom);
       const span = Math.min(this.viewport.width, this.viewport.height);
       const dip = 1 - Math.min(0.45, dist / (span * 4)) * Math.sin(Math.PI * e);
       this.view = { x: lerp(f.from.x, f.to.x, e), y: lerp(f.from.y, f.to.y, e), zoom: z * dip };

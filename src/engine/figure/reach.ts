@@ -85,11 +85,14 @@ export function reach(p: Pose, side: 'l' | 'r', target: V3, o: ReachOptions): Po
     const J = joints(q);
     const w = J[`${side}Wr`];
     const t = J[`${side}Tip`];
-    const h: V3 = o.joint === 'palm' ? [(w[0] + t[0]) / 2, (w[1] + t[1]) / 2, (w[2] + t[2]) / 2] : t;
+    const h: V3 =
+      o.joint === 'palm' ? [(w[0] + t[0]) / 2, (w[1] + t[1]) / 2, (w[2] + t[2]) / 2] : t;
     const miss = Math.hypot(h[0] - target[0], h[1] - target[1], h[2] - target[2]);
     if (o.surface === undefined) return miss;
     // Elbows may not sink through the surface or hover above it.
     const ez = J[`${side}El`][2];
-    return miss + 2 * Math.max(0, o.surface + 0.02 - ez) + 1.5 * Math.max(0, ez - (o.surface + 0.07));
+    return (
+      miss + 2 * Math.max(0, o.surface + 0.02 - ez) + 1.5 * Math.max(0, ez - (o.surface + 0.07))
+    );
   });
 }

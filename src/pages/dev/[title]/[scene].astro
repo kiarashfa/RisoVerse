@@ -11,7 +11,10 @@ export async function getStaticPaths() {
   if (import.meta.env.PROD) return [];
   const entries = await getCollection('titles');
   return entries.flatMap((m) => [
-    { params: { title: m.id, scene: 'plate' }, props: { inks: m.data.inks, label: 'Catalogue plate' } },
+    {
+      params: { title: m.id, scene: 'plate' },
+      props: { inks: m.data.inks, label: 'Catalogue plate' },
+    },
     { params: { title: m.id, scene: 'cast' }, props: { inks: m.data.inks, label: 'Cast lineup' } },
     ...m.data.scenes.map((s) => ({
       params: { title: m.id, scene: s.id },
@@ -98,7 +101,9 @@ const config = { title, scene, inks };
     const images = await bakeScene(def, frame, cfg.inks, scale, pool);
     const layers: MotionSprites[] = [];
     for (const [i, layer] of (def.motion ?? []).entries())
-      layers.push(await bakeMotion(layer, i, def, frame, cfg.inks, scale, pool, { poster: freeze !== null }));
+      layers.push(
+        await bakeMotion(layer, i, def, frame, cfg.inks, scale, pool, { poster: freeze !== null }),
+      );
     document.getElementById('stats')!.textContent =
       `${images.length} variants · ${(performance.now() - t0).toFixed(0)} ms wall · ${pool.totalMs.toFixed(0)} ms screening`;
     const tile = paperTile(Math.min(4, Math.max(1, Math.round(scale))));
@@ -122,7 +127,13 @@ const config = { title, scene, inks };
           const step = layer.fps === 3 ? Math.floor(n / 4) : Math.floor((n / 12) * layer.fps);
           const f = layer.frames[step % layer.frames.length];
           if (f)
-            ctx.drawImage(f.image, f.rect.x * scale, f.rect.y * scale, f.rect.w * scale, f.rect.h * scale);
+            ctx.drawImage(
+              f.image,
+              f.rect.x * scale,
+              f.rect.y * scale,
+              f.rect.w * scale,
+              f.rect.h * scale,
+            );
         }
         n++;
       };

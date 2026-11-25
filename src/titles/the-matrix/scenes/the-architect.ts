@@ -50,8 +50,14 @@ function monitor(
     const [ex] = s(0.7, 0.42);
     const r = Math.abs(ex - hx);
     kit.face(ellipsePoints(hx, hy, r * 0.7, r * 0.9, 12), { red: 0.3 }, { outline: 0.25 });
-    kit.print.fill(polyPath(ellipsePoints(hx, hy - r * 0.55, r * 0.75, r * 0.45, 10)), { black: 0.9 });
-    kit.face([s(0.15, 1), s(0.85, 1), s(0.75, 0.75), s(0.25, 0.75)], { black: 0.8 }, { outline: 0.2 });
+    kit.print.fill(polyPath(ellipsePoints(hx, hy - r * 0.55, r * 0.75, r * 0.45, 10)), {
+      black: 0.9,
+    });
+    kit.face(
+      [s(0.15, 1), s(0.85, 1), s(0.75, 0.75), s(0.25, 0.75)],
+      { black: 0.8 },
+      { outline: 0.2 },
+    );
   } else {
     for (let k = 0; k < 6; k++)
       kit.line([s(0.1, 0.15 + k * 0.14), s(0.9, 0.15 + k * 0.14)], 0.2, { amp: 0.2, ink: 'blue' });

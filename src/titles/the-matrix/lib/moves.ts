@@ -23,7 +23,14 @@ export const GUARD = planted({
   rHipOut: 0.12,
 });
 /** A straight right, the shoulder turned into it. */
-export const PUNCH = planted({ ...GUARD, twist: 0.4, rSwing: 1.55, rOut: 0.1, rElbow: 0.05, lElbow: 2.2 });
+export const PUNCH = planted({
+  ...GUARD,
+  twist: 0.4,
+  rSwing: 1.55,
+  rOut: 0.1,
+  rElbow: 0.05,
+  lElbow: 2.2,
+});
 /** A left hook. */
 export const HOOK = planted({ ...GUARD, twist: -0.45, lSwing: 1.45, lOut: 0.75, lElbow: 1.2 });
 /** A high front kick off the back leg, arms out for balance. */
@@ -86,7 +93,14 @@ export const FLY = pose({
   flutter: -1,
 });
 /** One palm raised toward what is coming, the other arm low. */
-export const HALT = planted({ ...STAND, bend: -0.05, rSwing: 1.55, rOut: 0.15, rElbow: 0.1, rWrist: -1.2 });
+export const HALT = planted({
+  ...STAND,
+  bend: -0.05,
+  rSwing: 1.55,
+  rOut: 0.15,
+  rElbow: 0.1,
+  rWrist: -1.2,
+});
 /** Two-handed aim, both arms straight out. */
 export const TWO_GUNS = planted({
   ...STAND,

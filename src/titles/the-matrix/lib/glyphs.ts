@@ -86,7 +86,13 @@ export function printGlyph(
 ): void {
   for (const [i, s] of glyph(seed).entries()) {
     const pts = s.map(([u, v]) => map(u, v));
-    const opts = { w, seed: strokeSeed + i * 5, amp: w * 0.05, taper: 0.15, step: Math.max(0.2, w * 0.5) };
+    const opts = {
+      w,
+      seed: strokeSeed + i * 5,
+      amp: w * 0.05,
+      taper: 0.15,
+      step: Math.max(0.2, w * 0.5),
+    };
     if (halo) print.erase(polyPath(strokeOutline(pts, { ...opts, w: w * 2.2 })));
     print.ink(polyPath(strokeOutline(pts, opts)), ink);
   }

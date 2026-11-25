@@ -136,7 +136,9 @@ const seated = (q: Pose) => {
 const overDesk = (p: V3) => p[1] < DESK_EDGE + 0.03;
 /** How far a joint over the desk has sunk below `lift` above the top, or floats above `lift + slack`. */
 const onDesk = (p: V3, lift: number, slack = 0.03) =>
-  overDesk(p) ? Math.max(0, DESK_Z + lift - p[2]) * 12 + Math.max(0, p[2] - DESK_Z - lift - slack) * 4 : 0;
+  overDesk(p)
+    ? Math.max(0, DESK_Z + lift - p[2]) * 12 + Math.max(0, p[2] - DESK_Z - lift - slack) * 4
+    : 0;
 
 /**
  * Asleep across the desk: the back rounded over its edge, the head laid on its right cheek
@@ -157,7 +159,13 @@ const SLUMPED: Pose = fit(
   { bend: [0, 1.7], nod: [-0.4, 1.3], turn: [-1.8, 1.8], tilt: [-1, 1] },
 );
 
-const ARM_KEYS = (s: Side): PoseKey[] => [`${s}Swing`, `${s}Out`, `${s}Twist`, `${s}Elbow`, `${s}Wrist`];
+const ARM_KEYS = (s: Side): PoseKey[] => [
+  `${s}Swing`,
+  `${s}Out`,
+  `${s}Twist`,
+  `${s}Elbow`,
+  `${s}Wrist`,
+];
 /** Lays one arm on the desk through the given elbow, wrist and fingertip marks. */
 function layArm(base: Pose, side: Side, marks: { el?: V3; wr?: V3; tip: V3 }): Pose {
   const cost = (surface: boolean) => (q: Pose) => {
@@ -197,7 +205,11 @@ const ASLEEP: Pose = layArm(layArm(SLUMPED, RIGHT_ARM, RIGHT_ARM_MARKS), LEFT_AR
  * blending from sitting to asleep never swings them out over the desk.
  */
 const SETTLING: Pose = layArm(
-  layArm({ ...SLUMPED, bend: 0.8, nod: 0.25, turn: SLUMPED.turn * 0.4, tilt: 0 }, RIGHT_ARM, RIGHT_ARM_MARKS),
+  layArm(
+    { ...SLUMPED, bend: 0.8, nod: 0.25, turn: SLUMPED.turn * 0.4, tilt: 0 },
+    RIGHT_ARM,
+    RIGHT_ARM_MARKS,
+  ),
   LEFT_ARM,
   LEFT_ARM_MARKS,
 );
@@ -314,12 +326,17 @@ const DISC_OUT: Pose = reach(AT_BOOK, DISC_HAND, WELL, {
   lean: false,
   ...(NEO_FLAT.body ? { body: NEO_FLAT.body } : {}),
 });
-const DISC_UP: Pose = reach({ ...BOOK_LEAN, bend: 0.25 }, DISC_HAND, [WELL[0], WELL[1], WELL[2] + 0.22], {
-  at: STAND_AT_BOOK,
-  yaw: BOOK_YAW,
-  lean: false,
-  ...(NEO_FLAT.body ? { body: NEO_FLAT.body } : {}),
-});
+const DISC_UP: Pose = reach(
+  { ...BOOK_LEAN, bend: 0.25 },
+  DISC_HAND,
+  [WELL[0], WELL[1], WELL[2] + 0.22],
+  {
+    at: STAND_AT_BOOK,
+    yaw: BOOK_YAW,
+    lean: false,
+    ...(NEO_FLAT.body ? { body: NEO_FLAT.body } : {}),
+  },
+);
 const HAND_OUT: Pose = reach({ ...STAND, bend: 0.1 }, DISC_HAND, DISC_HANDOVER, {
   at: AT_CHOI,
   yaw: Math.PI / 2,
@@ -414,17 +431,25 @@ function compactDisc(kit: SceneKit, at: V3, r = 0.06): void {
   const { iso, print } = kit;
   const c: V3 = [at[0], at[1], at[2] + 0.003];
   kit.face(iso.circle(c, r, 'xy', 24), { red: 0.3, green: 0.4, blue: 0.06 }, { outline: 0.45 });
-  kit.face(iso.circle(c, r * 0.62, 'xy', 20), { red: 0.12, green: 0.16 }, { outline: 0.2, amp: 0.05 });
+  kit.face(
+    iso.circle(c, r * 0.62, 'xy', 20),
+    { red: 0.12, green: 0.16 },
+    { outline: 0.2, amp: 0.05 },
+  );
   print.erase(polyPath(iso.circle(c, r * 0.22, 'xy', 12)));
   kit.line([...iso.circle(c, r * 0.22, 'xy', 12), iso.circle(c, r * 0.22, 'xy', 12)[0]!], 0.25, {
     amp: 0,
     taper: 0,
   });
   // A glint of foil catching the screen.
-  kit.line([iso.p(c[0] + r * 0.35, c[1] - r * 0.6, c[2]), iso.p(c[0] + r * 0.7, c[1] - r * 0.2, c[2])], 0.5, {
-    amp: 0,
-    ink: 'green',
-  });
+  kit.line(
+    [iso.p(c[0] + r * 0.35, c[1] - r * 0.6, c[2]), iso.p(c[0] + r * 0.7, c[1] - r * 0.2, c[2])],
+    0.5,
+    {
+      amp: 0,
+      ink: 'green',
+    },
+  );
 }
 
 /** A square of yellow sticky notes, a few curling sheets deep. */
@@ -534,7 +559,12 @@ function openPrinter(kit: SceneKit): void {
     },
   );
   for (let i = 0; i < 3; i++) {
-    const c = iso.circle([x0 + 0.17 + i * 0.03, y0 + 0.16, z + h + 0.004], 0.06 - i * 0.012, 'xy', 16);
+    const c = iso.circle(
+      [x0 + 0.17 + i * 0.03, y0 + 0.16, z + h + 0.004],
+      0.06 - i * 0.012,
+      'xy',
+      16,
+    );
     kit.line([...c, c[0]!], 0.3, { amp: 0.15, taper: 0 });
   }
   // Front panel: the paper slot, a strip of blue labels, a row of buttons.
@@ -587,7 +617,9 @@ function stereo(kit: SceneKit): void {
     const [bx, by] = face(0.08 + i * 0.075, 0.82);
     print.fill(polyPath(ellipsePoints(bx, by, 0.8, 0.5, 6)), { black: 0.4 });
   }
-  const top = quadMap(sideQuad(kit, '+y', y1 - 0.02, x0 + 0.01, x1 - 0.01, DESK_Z + h, DESK_Z + h + 0.07));
+  const top = quadMap(
+    sideQuad(kit, '+y', y1 - 0.02, x0 + 0.01, x1 - 0.01, DESK_Z + h, DESK_Z + h + 0.07),
+  );
   kit.line([top(0.1, 0.5), top(0.6, 0.5)], 0.6, { amp: 0, taper: 0 });
 }
 
@@ -621,7 +653,10 @@ function board(kit: SceneKit, x: number, y: number, yaw: number, w = 0.2, d = 0.
       { black: 0.9 },
       { outline: 0.2 },
     );
-  kit.line([q(-w / 2 + 0.02, d / 2 - 0.015), q(w / 2 - 0.02, d / 2 - 0.015)], 0.3, { amp: 0, taper: 0 });
+  kit.line([q(-w / 2 + 0.02, d / 2 - 0.015), q(w / 2 - 0.02, d / 2 - 0.015)], 0.3, {
+    amp: 0,
+    taper: 0,
+  });
 }
 
 /** Over-ear headphones lying on the desk, the band bent between the cups. */
@@ -632,7 +667,11 @@ function headphones(kit: SceneKit, at: V3): void {
     [at[0] + 0.2, at[1], at[2] + 0.015],
   ];
   const band = [0, 1, 2, 3, 4, 5, 6].map((i) =>
-    iso.pv([at[0] + (i / 6) * 0.2, at[1] - 0.04 - Math.sin((i / 6) * Math.PI) * 0.08, at[2] + 0.02]),
+    iso.pv([
+      at[0] + (i / 6) * 0.2,
+      at[1] - 0.04 - Math.sin((i / 6) * Math.PI) * 0.08,
+      at[2] + 0.02,
+    ]),
   );
   kit.line(band, 0.7, { amp: 0, taper: 0 });
   for (const c of cups) kit.face(iso.circle(c, 0.045, 'xy', 14), { black: 0.95 }, { outline: 0.4 });
@@ -676,8 +715,14 @@ function guests(): MotionDef[] {
       visible: (t) => t >= 12.2 && t <= 19.6,
       after: (kit, _t, s) => {
         const { J, F } = placed(kit, s).sk;
-        const tat = placed(kit, s).project(add(mix3(J.lSh, J.lEl, 0.32), apply(F.lArm, [-0.02, 0.04, 0])));
-        whiteRabbit(kit.print, tat[0] - 2, tat[1] - 2.2, 4, { seed: 17, flip: true, outline: 0.45 });
+        const tat = placed(kit, s).project(
+          add(mix3(J.lSh, J.lEl, 0.32), apply(F.lArm, [-0.02, 0.04, 0])),
+        );
+        whiteRabbit(kit.print, tat[0] - 2, tat[1] - 2.2, 4, {
+          seed: 17,
+          flip: true,
+          outline: 0.45,
+        });
       },
     }),
   ];
@@ -801,7 +846,9 @@ export const wakeUpNeo: SceneDef = {
       kit.face(q, { red: 0.05, green: 0.07 }, { outline: 0.3, amp: 0.1 });
       const m = quadMap(q);
       for (let l = 0; l < 6; l++)
-        kit.line([m(0.12, 0.2 + l * 0.12), m(0.5 + r() * 0.35, 0.2 + l * 0.12)], 0.14, { amp: 0.02 });
+        kit.line([m(0.12, 0.2 + l * 0.12), m(0.5 + r() * 0.35, 0.2 + l * 0.12)], 0.14, {
+          amp: 0.02,
+        });
     }
 
     for (let y = 0.14; y < D; y += 0.14)
@@ -809,7 +856,8 @@ export const wakeUpNeo: SceneDef = {
 
     // A shelf over the monitor, a long red case along it.
     kit.box(0.95, 0, DESK_Z + 0.66, 2.05, 0.24, DESK_Z + 0.69, OAK, { outline: 0.5 });
-    for (const x of [1.05, 1.9]) kit.box(x, 0, DESK_Z + 0.55, x + 0.03, 0.03, DESK_Z + 0.66, { black: 0.7 });
+    for (const x of [1.05, 1.9])
+      kit.box(x, 0, DESK_Z + 0.55, x + 0.03, 0.03, DESK_Z + 0.66, { black: 0.7 });
     kit.box(1.02, 0.03, DESK_Z + 0.69, 1.86, 0.22, DESK_Z + 0.8, {
       top: { red: 0.55, blue: 0.25, black: 0.25 },
       left: { red: 0.7, blue: 0.3, black: 0.35 },
@@ -828,7 +876,8 @@ export const wakeUpNeo: SceneDef = {
     kit.line([wm(0.5, 1), wm(0.5, 0.25)], 0.2, { amp: 0, taper: 0 });
     kit.box(BLINDS.x0 - 0.06, 0, BLINDS.z0 - 0.06, BLINDS.x1 + 0.06, 0.05, BLINDS.z0, OAK);
     kit.box(BLINDS.x0 - 0.06, 0, BLINDS.z1, BLINDS.x1 + 0.06, 0.07, BLINDS.z1 + 0.07, OAK);
-    for (const x of [BLINDS.x0 - 0.06, BLINDS.x1]) kit.box(x, 0, BLINDS.z0, x + 0.06, 0.05, BLINDS.z1, OAK);
+    for (const x of [BLINDS.x0 - 0.06, BLINDS.x1])
+      kit.box(x, 0, BLINDS.z0, x + 0.06, 0.05, BLINDS.z1, OAK);
 
     // Over the stereo: a poster, curling at one corner.
     const post = sideQuad(kit, '+y', 0.004, 2.3, 2.7, 1.3, 2.0);
@@ -986,7 +1035,9 @@ export const wakeUpNeo: SceneDef = {
       glass: { blue: 0.7, black: 0.3 },
     });
     for (let l = 0; l < 4; l++)
-      kit.line([small.screen(0.12, 0.2 + l * 0.15), small.screen(0.7, 0.2 + l * 0.15)], 0.2, { amp: 0 });
+      kit.line([small.screen(0.12, 0.2 + l * 0.15), small.screen(0.7, 0.2 + l * 0.15)], 0.2, {
+        amp: 0,
+      });
     keyboard(kit, [0.53, 1.82, DESK_Z], '+x', BEIGE);
     mug(kit, 0.62, 1.52, DESK_Z);
     cerealBowl(kit, 0.32, 2.12);
@@ -1015,9 +1066,13 @@ export const wakeUpNeo: SceneDef = {
       { green: 0.6, blue: 0.3, black: 0.35 },
     );
     for (let i = 0; i < 4; i++)
-      kit.line([iso.p(3.1 + i * 0.2, 0.4 + r() * 0.2, 0.48), iso.p(3.3 + i * 0.22, 1.05, 0.45)], 0.3, {
-        amp: 0.3,
-      });
+      kit.line(
+        [iso.p(3.1 + i * 0.2, 0.4 + r() * 0.2, 0.48), iso.p(3.3 + i * 0.22, 1.05, 0.45)],
+        0.3,
+        {
+          amp: 0.3,
+        },
+      );
     kit.face(
       [
         iso.p(4.05, 0.12, 0.45),
@@ -1031,7 +1086,12 @@ export const wakeUpNeo: SceneDef = {
     );
     // Floor: clothes, boxes, a power strip feeding half the room, books, takeaway boxes, shoes.
     kit.face(
-      [iso.p(2.85, 1.4, 0.01), iso.p(3.35, 1.3, 0.04), iso.p(3.45, 1.7, 0.03), iso.p(2.95, 1.8, 0.01)],
+      [
+        iso.p(2.85, 1.4, 0.01),
+        iso.p(3.35, 1.3, 0.04),
+        iso.p(3.45, 1.7, 0.03),
+        iso.p(2.95, 1.8, 0.01),
+      ],
       {
         green: 0.5,
         black: 0.35,
@@ -1043,7 +1103,12 @@ export const wakeUpNeo: SceneDef = {
     for (let i = 0; i < 5; i++)
       cable(kit, [1.55 + i * 0.07, 2.78], [0.3 + r() * 0.4, 1.9 + r() * 0.5], 0.004, 0.3, 0.3);
     kit.face(
-      [iso.p(1.9, 1.95, 0.01), iso.p(2.4, 1.85, 0.04), iso.p(2.5, 2.25, 0.03), iso.p(2.0, 2.35, 0.01)],
+      [
+        iso.p(1.9, 1.95, 0.01),
+        iso.p(2.4, 1.85, 0.04),
+        iso.p(2.5, 2.25, 0.03),
+        iso.p(2.0, 2.35, 0.01),
+      ],
       {
         red: 0.35,
         blue: 0.3,
@@ -1178,7 +1243,11 @@ export const wakeUpNeo: SceneDef = {
         ]);
         digit(0.54, one);
         const [kx, ky] = pm(0.82, 0.5);
-        print.fill(polyPath(ellipsePoints(kx, ky, 0.9, 0.7, 10)), { red: 0.4, green: 0.45, black: 0.4 });
+        print.fill(polyPath(ellipsePoints(kx, ky, 0.9, 0.7, 10)), {
+          red: 0.4,
+          green: 0.45,
+          black: 0.4,
+        });
         if (KNOCKS.some((k) => t >= k && t < k + 0.25)) {
           // The sound of the knock: short strokes bursting off the door.
           const [cx, cy] = pm(0.5, 0.4);
@@ -1212,8 +1281,16 @@ export const wakeUpNeo: SceneDef = {
         ];
         print.erase(polyPath(q));
         const bm = quadMap(q);
-        kit.face([bm(0.02, 0.05), bm(0.5, 0.05), bm(0.5, 0.95), bm(0.02, 0.95)], {}, { outline: 0.4 });
-        kit.face([bm(0.5, 0.05), bm(0.98, 0.05), bm(0.98, 0.95), bm(0.5, 0.95)], {}, { outline: 0.4 });
+        kit.face(
+          [bm(0.02, 0.05), bm(0.5, 0.05), bm(0.5, 0.95), bm(0.02, 0.95)],
+          {},
+          { outline: 0.4 },
+        );
+        kit.face(
+          [bm(0.5, 0.05), bm(0.98, 0.05), bm(0.98, 0.95), bm(0.5, 0.95)],
+          {},
+          { outline: 0.4 },
+        );
         for (let l = 0; l < 6; l++)
           kit.line([bm(0.08, 0.15 + l * 0.12), bm(0.44, 0.15 + l * 0.12)], 0.14, { amp: 0.01 });
         kit.face(
@@ -1264,7 +1341,13 @@ export const wakeUpNeo: SceneDef = {
         { t: 18.2, pose: HAND_OUT },
         { t: 18.6, pose: STAND, yaw: heading(AT_CHOI, PASS) },
         ...walk(AT_CHOI, PASS, 18.6, 19.7, heading(AT_CHOI, PASS)),
-        { t: 19.7, pose: sampleClip(WALK, 19.7 * 1.6), at: PASS, yaw: heading(PASS, RISEN), ease: 'linear' },
+        {
+          t: 19.7,
+          pose: sampleClip(WALK, 19.7 * 1.6),
+          at: PASS,
+          yaw: heading(PASS, RISEN),
+          ease: 'linear',
+        },
         ...walk(PASS, RISEN, 19.7, 20.3, heading(PASS, RISEN)),
         { t: 20.4, pose: STAND, at: RISEN, yaw: NEO_YAW },
         { t: 21.0, pose: SIT, at: SEAT },
@@ -1371,7 +1454,9 @@ export const wakeUpNeo: SceneDef = {
       period: 4,
       draw(kit, t) {
         const { iso, print } = kit;
-        const face = quadMap(sideQuad(kit, '+y', DECK.y1 + 0.002, DECK.x0, DECK.x1, DESK_Z, DESK_Z + DECK.h));
+        const face = quadMap(
+          sideQuad(kit, '+y', DECK.y1 + 0.002, DECK.x0, DECK.x1, DESK_Z, DESK_Z + DECK.h),
+        );
         for (let i = 0; i < 6; i++) {
           const h = 0.08 + 0.22 * Math.abs(Math.sin(t * 5 + i * 1.7));
           const a = face(0.09 + i * 0.055, 0.6);
@@ -1422,7 +1507,9 @@ export const wakeUpNeo: SceneDef = {
         for (let i = 0; i < 3; i++) {
           const v = ((t / 4) * 2 + i / 3) % 1;
           const p = iso.p(0.62 + Math.sin((v + i) * 5) * 0.015, 1.52, DESK_Z + 0.1 + v * 0.22);
-          print.fill(polyPath(ellipsePoints(p[0], p[1], 1.1 - v * 0.5, 0.7, 8)), { black: 0.12 * (1 - v) });
+          print.fill(polyPath(ellipsePoints(p[0], p[1], 1.1 - v * 0.5, 0.7, 8)), {
+            black: 0.12 * (1 - v),
+          });
         }
         if (Math.floor(t * 2) % 2 === 0) {
           const led = iso.p(ROUTER[0] + 0.05, ROUTER[1] + 0.2, DESK_Z + 0.03);
@@ -1464,7 +1551,9 @@ function cerealBowl(kit: SceneKit, x: number, y: number): void {
     { red: 0.5, green: 0.4 },
     { outline: 0.2 },
   );
-  kit.line([iso.p(x + 0.01, y, DESK_Z + 0.05), iso.p(x + 0.07, y + 0.03, DESK_Z + 0.12)], 0.55, { amp: 0 });
+  kit.line([iso.p(x + 0.01, y, DESK_Z + 0.05), iso.p(x + 0.07, y + 0.03, DESK_Z + 0.12)], 0.55, {
+    amp: 0,
+  });
 }
 
 /** The edge of the back desk in front of his knees. */
@@ -1488,7 +1577,9 @@ function rightReturn(kit: SceneKit): void {
     left: { ...DESK, black: 0.45 },
     right: { ...DESK, black: 0.6 },
   });
-  const front = quadMap(sideQuad(kit, '+y', d.y1 - 0.03, d.x0 + 0.02, d.x1 - 0.02, 0.04, DESK_Z - 0.06));
+  const front = quadMap(
+    sideQuad(kit, '+y', d.y1 - 0.03, d.x0 + 0.02, d.x1 - 0.02, 0.04, DESK_Z - 0.06),
+  );
   for (const [v0, v1] of [
     [0.04, 0.3],
     [0.36, 0.62],

@@ -49,5 +49,12 @@ export function whiteRabbit(
   });
   print.erase(polyPath(edge));
   if (outline > 0)
-    print.stroke(edge, { w: outline, seed: seed + 1, amp: 0, closed: true, taper: 0, step: size / 30 });
+    print.stroke(edge, {
+      w: outline,
+      seed: seed + 1,
+      amp: 0,
+      closed: true,
+      taper: 0,
+      step: size / 30,
+    });
 }

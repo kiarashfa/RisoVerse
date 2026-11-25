@@ -131,7 +131,12 @@ export class SheetViewer {
 
     const extents = opts.scenes.map((s) => sceneExtent(s.def));
     this.layout = layoutSheet(
-      opts.scenes.map((s, i) => ({ id: s.def.id, band: s.band, w: extents[i]!.w, h: extents[i]!.h })),
+      opts.scenes.map((s, i) => ({
+        id: s.def.id,
+        band: s.band,
+        w: extents[i]!.w,
+        h: extents[i]!.h,
+      })),
       { columns: opts.columns ?? 4 },
     );
     this.slots = this.layout.items.map((item, i) => {
@@ -172,7 +177,9 @@ export class SheetViewer {
     bands.forEach((b, i) => {
       if (i === 0) return;
       const ink = bandInks[b.band] ?? this.palette[0]!.id;
-      tiles.push(rule(block.x + block.w * 0.3, block.x + block.w * 0.7, b.rect.y - 45, ink, 990 + i));
+      tiles.push(
+        rule(block.x + block.w * 0.3, block.x + block.w * 0.7, b.rect.y - 45, ink, 990 + i),
+      );
     });
     return tiles;
   }
@@ -236,13 +243,24 @@ export class SheetViewer {
   }
 
   private async printAll(): Promise<void> {
-    this.furniture = await bakeFurniture(this.furnitureTiles, this.palette, this.overviewScale, this.pool);
+    this.furniture = await bakeFurniture(
+      this.furnitureTiles,
+      this.palette,
+      this.overviewScale,
+      this.pool,
+    );
     this.dirty = true;
     // Two scenes in flight keep the workers busy without starving the main thread.
     const queue = [...this.slots];
     const work = async () => {
       for (let slot = queue.shift(); slot && !this.destroyed; slot = queue.shift()) {
-        slot.overview = await bakeScene(slot.def, slot.frame, this.palette, this.overviewScale, this.pool);
+        slot.overview = await bakeScene(
+          slot.def,
+          slot.frame,
+          this.palette,
+          this.overviewScale,
+          this.pool,
+        );
         slot.revealAt = this.reduced ? 0 : performance.now();
         this.dirty = true;
         await this.bakePoster(slot);
@@ -261,9 +279,18 @@ export class SheetViewer {
     const baked: MotionSprites[] = [];
     for (const [i, layer] of layers.entries())
       baked.push(
-        await bakeMotion(layer, i, slot.def, slot.frame, this.palette, this.overviewScale, this.pool, {
-          poster: true,
-        }),
+        await bakeMotion(
+          layer,
+          i,
+          slot.def,
+          slot.frame,
+          this.palette,
+          this.overviewScale,
+          this.pool,
+          {
+            poster: true,
+          },
+        ),
       );
     if (!slot.motionScale) {
       slot.motion = baked;
@@ -297,12 +324,18 @@ export class SheetViewer {
     if (this.motionBusy) return;
     this.motionBusy = true;
     try {
-      for (let job = this.motionQueue.shift(); job && !this.destroyed; job = this.motionQueue.shift()) {
+      for (
+        let job = this.motionQueue.shift();
+        job && !this.destroyed;
+        job = this.motionQueue.shift()
+      ) {
         const { slot, scale } = job;
         if (slot.motionScale >= scale) continue;
         const baked: MotionSprites[] = [];
         for (const [i, layer] of (slot.def.motion ?? []).entries())
-          baked.push(await bakeMotion(layer, i, slot.def, slot.frame, this.palette, scale, this.pool));
+          baked.push(
+            await bakeMotion(layer, i, slot.def, slot.frame, this.palette, scale, this.pool),
+          );
         if (this.destroyed) return;
         slot.motion = baked;
         slot.motionScale = scale;
@@ -320,7 +353,9 @@ export class SheetViewer {
 
   private evictMotion(keep: SceneSlot): void {
     const vis = this.camera.visible();
-    const live = this.slots.filter((s) => s.motionScale && s !== keep && !rectsIntersect(s.rect, vis));
+    const live = this.slots.filter(
+      (s) => s.motionScale && s !== keep && !rectsIntersect(s.rect, vis),
+    );
     for (const s of live.slice(0, Math.max(0, live.length - MOTION_KEEP + 1))) {
       s.motionScale = 0;
       void this.bakePoster(s);
@@ -423,7 +458,8 @@ export class SheetViewer {
   private flyToPoint(x: number, y: number): void {
     const [wx, wy] = this.camera.toSheet(x, y);
     const hit = this.slots.find(
-      (s) => wx >= s.rect.x && wx <= s.rect.x + s.rect.w && wy >= s.rect.y && wy <= s.rect.y + s.rect.h,
+      (s) =>
+        wx >= s.rect.x && wx <= s.rect.x + s.rect.w && wy >= s.rect.y && wy <= s.rect.y + s.rect.h,
     );
     if (hit) this.flyTo(this.sceneView(hit.index));
     else this.flyTo({ x: wx, y: wy, zoom: this.camera.view.zoom * 2 });

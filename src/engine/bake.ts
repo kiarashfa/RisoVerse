@@ -27,7 +27,11 @@ export function yieldToFrame(): Promise<void> {
   });
 }
 
-async function toImage(px: Uint8ClampedArray<ArrayBuffer>, w: number, h: number): Promise<CanvasImageSource> {
+async function toImage(
+  px: Uint8ClampedArray<ArrayBuffer>,
+  w: number,
+  h: number,
+): Promise<CanvasImageSource> {
   const data = new ImageData(px, w, h);
   if (typeof createImageBitmap === 'function') return createImageBitmap(data);
   const c = createCanvas(w, h);
@@ -151,7 +155,10 @@ export async function bakeMotion(
   for (let f = 0; f < count; f++) {
     const t = moving ? f / fps : posterT;
     const variant = f % BOIL_VARIANTS;
-    const probe = makeKit(def, frame, palette, variant, PROBE_SCALE, { cover: true, stream: index + 1 });
+    const probe = makeKit(def, frame, palette, variant, PROBE_SCALE, {
+      cover: true,
+      stream: index + 1,
+    });
     layer.draw(probe, t);
     const b = probe.print.coverBounds();
     frames.push(null);
@@ -214,7 +221,12 @@ export async function bakeFurniture(
   pool: ScreenPool,
 ): Promise<Sprite[]> {
   const prints = tiles.map((t) => {
-    const p = new Print(t.rect.w, t.rect.h, palette, { scale, ox: t.rect.x, oy: t.rect.y, seed: 5 });
+    const p = new Print(t.rect.w, t.rect.h, palette, {
+      scale,
+      ox: t.rect.x,
+      oy: t.rect.y,
+      seed: 5,
+    });
     t.draw(p);
     return p;
   });

@@ -45,8 +45,12 @@ function shade(t: Tones, f: number): Tones {
 }
 
 /** Splits a single tone set into lit top, mid left and dark right faces. */
-export function boxMaterial(m: BoxMaterial, key: string): { top: Tones; left: Tones; right: Tones } {
-  if ('top' in m && typeof m.top === 'object') return m as { top: Tones; left: Tones; right: Tones };
+export function boxMaterial(
+  m: BoxMaterial,
+  key: string,
+): { top: Tones; left: Tones; right: Tones } {
+  if ('top' in m && typeof m.top === 'object')
+    return m as { top: Tones; left: Tones; right: Tones };
   const t = m as Tones;
   const darker = { ...shade(t, 1.15), [key]: Math.min(1, (t[key] ?? 0) * 1.3 + 0.08) };
   return { top: shade(t, 0.72), left: t, right: darker };
@@ -116,7 +120,10 @@ export function makeKit(
       if (outline.length) print.ink(polyPath(outline), o.ink ?? print.key);
     },
     figure(at: V3, p, look, yaw = 0, select = 'all') {
-      return drawFigure(print, iso, at, fullPose({ ...p, yaw: p.yaw + yaw }), look, { seed: seed(), select });
+      return drawFigure(print, iso, at, fullPose({ ...p, yaw: p.yaw + yaw }), look, {
+        seed: seed(),
+        select,
+      });
     },
   };
   return kit;

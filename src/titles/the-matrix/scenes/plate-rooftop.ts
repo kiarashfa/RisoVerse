@@ -30,8 +30,10 @@ export const plateRooftop: SceneDef = {
       slabSide: { green: 0.65, blue: 0.55, black: 0.55 },
     });
     // Tar seams across the roof.
-    for (let x = 0.8; x < 6.2; x += 1.25) kit.line([iso.p(x, 0, 0), iso.p(x, 5, 0)], 0.5, { amp: 0.3 });
-    for (let y = 1.1; y < 5; y += 1.3) kit.line([iso.p(0, y, 0), iso.p(6.2, y, 0)], 0.5, { amp: 0.3 });
+    for (let x = 0.8; x < 6.2; x += 1.25)
+      kit.line([iso.p(x, 0, 0), iso.p(x, 5, 0)], 0.5, { amp: 0.3 });
+    for (let y = 1.1; y < 5; y += 1.3)
+      kit.line([iso.p(0, y, 0), iso.p(6.2, y, 0)], 0.5, { amp: 0.3 });
 
     // Water tank on its stand, back corner.
     for (const [x, y] of [
@@ -63,7 +65,12 @@ export const plateRooftop: SceneDef = {
     const from = [AGENT_AT[0] - 0.55, AGENT_AT[1] + 0.35, 1.45] as const;
     const to = [NEO_AT[0] + 0.2, NEO_AT[1] - 0.05, 1.05] as const;
     kit.figure(AGENT_AT, AIM, AGENT, Math.atan2(-(to[0] - AGENT_AT[0]), to[1] - AGENT_AT[1]));
-    kit.figure(NEO_AT, LEAN_BACK, NEO, Math.atan2(-(AGENT_AT[0] - NEO_AT[0]), AGENT_AT[1] - NEO_AT[1]));
+    kit.figure(
+      NEO_AT,
+      LEAN_BACK,
+      NEO,
+      Math.atan2(-(AGENT_AT[0] - NEO_AT[0]), AGENT_AT[1] - NEO_AT[1]),
+    );
 
     for (const t of [0.3, 0.52, 0.74]) {
       const c = iso.p(
@@ -71,7 +78,10 @@ export const plateRooftop: SceneDef = {
         from[1] + (to[1] - from[1]) * t,
         from[2] + (to[2] - from[2]) * t,
       );
-      const dir = [iso.p(...to)[0] - iso.p(...from)[0], iso.p(...to)[1] - iso.p(...from)[1]] as const;
+      const dir = [
+        iso.p(...to)[0] - iso.p(...from)[0],
+        iso.p(...to)[1] - iso.p(...from)[1],
+      ] as const;
       const len = Math.hypot(dir[0], dir[1]);
       const ux = dir[0] / len;
       const uy = dir[1] / len;

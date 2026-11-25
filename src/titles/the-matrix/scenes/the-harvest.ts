@@ -25,7 +25,13 @@ const POD: Tones = { red: 0.6, blue: 0.2, black: 0.05 };
 const POD_GLOW: Tones = { red: 0.3 };
 
 /** The front half of a vertical cylinder, as one outline. */
-function drum(kit: SceneKit, c: readonly [number, number], r: number, z0: number, z1: number): Pt[] {
+function drum(
+  kit: SceneKit,
+  c: readonly [number, number],
+  r: number,
+  z0: number,
+  z1: number,
+): Pt[] {
   const arc = (z: number) => {
     const out: Pt[] = [];
     for (let i = 0; i <= 20; i++) {
@@ -105,7 +111,11 @@ function tower(kit: SceneKit, t: Tower, rabbitAt = -1) {
     }
   pods.sort((p, q) => Math.sin(p.a + Math.PI / 4) - Math.sin(q.a + Math.PI / 4));
   for (const p of pods) {
-    const at = iso.p(t.c[0] + Math.cos(p.a) * (t.r + 0.12), t.c[1] + Math.sin(p.a) * (t.r + 0.12), p.z);
+    const at = iso.p(
+      t.c[0] + Math.cos(p.a) * (t.r + 0.12),
+      t.c[1] + Math.sin(p.a) * (t.r + 0.12),
+      p.z,
+    );
     pod(kit, at, 0.3 * iso.k * 1.2247, p.n === rabbitAt ? 'rabbit' : 'person');
   }
 }
@@ -147,7 +157,10 @@ const NEAR: readonly [number, number] = [
 ];
 
 // ---- Neo in the pod. Every pose is lifted so his lowest point rests on the gel floor.
-const NEO_ASLEEP_POD: Look = { ...NEO_POD, face: { ...NEO_POD.face, eyes: 'closed', mouth: 'closed' } };
+const NEO_ASLEEP_POD: Look = {
+  ...NEO_POD,
+  face: { ...NEO_POD.face, eyes: 'closed', mouth: 'closed' },
+};
 const resting = (p: Pose): number => {
   const J = solve(pose({ ...p, yaw: p.yaw + POD_YAW }), NEO_POD.body).J;
   return GEL_FLOOR + 0.08 - Math.min(...Object.values(J).map((j) => j[2]));
@@ -258,14 +271,23 @@ function probe(kit: SceneKit, bot: V3): void {
   const bc = iso.pv(bot);
   kit.face(ellipsePoints(bc[0], bc[1], 10, 6.5, 24), { black: 0.7, blue: 0.5 }, { outline: 0.8 });
   print.erase(polyPath(ellipsePoints(bc[0] - 3, bc[1] - 3.5, 4, 1, 12, -0.2)));
-  kit.face(ellipsePoints(bc[0], bc[1] - 3, 6, 3.5, 20), { black: 0.7, blue: 0.4 }, { outline: 0.4 });
+  kit.face(
+    ellipsePoints(bc[0], bc[1] - 3, 6, 3.5, 20),
+    { black: 0.7, blue: 0.4 },
+    { outline: 0.4 },
+  );
   const eye = [bc[0] - 4, bc[1] + 1] as const;
   kit.face(ellipsePoints(eye[0], eye[1], 1.8, 1.4, 12), { red: 1 }, { outline: 0.3 });
   print.erase(polyPath(ellipsePoints(eye[0] - 0.4, eye[1] - 0.3, 0.6, 0.4, 8)));
 }
 
 /** Pairs of towers the current jumps between, near their tops, and when each one fires. */
-const ARCS: { a: readonly [number, number]; b: readonly [number, number]; z: number; on: number }[] = [
+const ARCS: {
+  a: readonly [number, number];
+  b: readonly [number, number];
+  z: number;
+  on: number;
+}[] = [
   { a: [0.75, 0.75], b: [2.6, 0.6], z: 3.2, on: 0 },
   { a: [2.6, 0.6], b: [4.4, 0.85], z: 3.4, on: 0.4 },
   { a: [0.7, 2.65], b: [2.05, 2.25], z: 3.0, on: 0.8 },
@@ -318,8 +340,14 @@ export const theHarvest: SceneDef = {
       { black: 1 },
       { outline: 0.8 },
     );
-    kit.face([iso.p(W, -t, 0), iso.p(W, 0, 0), iso.p(W, 0, H), iso.p(W, -t, H)], { blue: 0.7, black: 0.6 });
-    kit.face([iso.p(-t, D, 0), iso.p(0, D, 0), iso.p(0, D, H), iso.p(-t, D, H)], { blue: 0.7, black: 0.5 });
+    kit.face([iso.p(W, -t, 0), iso.p(W, 0, 0), iso.p(W, 0, H), iso.p(W, -t, H)], {
+      blue: 0.7,
+      black: 0.6,
+    });
+    kit.face([iso.p(-t, D, 0), iso.p(0, D, 0), iso.p(0, D, H), iso.p(-t, D, H)], {
+      blue: 0.7,
+      black: 0.5,
+    });
 
     // Distant towers on the backdrop, fading into the haze, freckled with pod light.
     const bm = quadMap(sideQuad(kit, '+y', 0, 0, W, 0, H));
@@ -366,10 +394,14 @@ export const theHarvest: SceneDef = {
           .concat([...bolt].reverse().map(([x, y]) => [x - 0.25, y] as const)),
       ),
     );
-    kit.line([bolt[4]!, [bolt[4]![0] + 14, bolt[4]![1] + 8], [bolt[4]![0] + 20, bolt[4]![1] + 20]], 0.6, {
-      amp: 0.2,
-      ink: 'blue',
-    });
+    kit.line(
+      [bolt[4]!, [bolt[4]![0] + 14, bolt[4]![1] + 8], [bolt[4]![0] + 20, bolt[4]![1] + 20]],
+      0.6,
+      {
+        amp: 0.2,
+        ink: 'blue',
+      },
+    );
 
     // Cable web strung between the towers, sagging.
     const towers: Tower[] = [
@@ -410,7 +442,9 @@ export const theHarvest: SceneDef = {
         const yb = y0 + r() * (y1 - y0);
         for (let k = 0; k <= 14; k++) {
           const s = k / 14;
-          pts.push(iso.p(x0 + (x1 - x0) * s, ya + (yb - ya) * s + Math.sin(s * 6 + i) * 0.15, 0.06));
+          pts.push(
+            iso.p(x0 + (x1 - x0) * s, ya + (yb - ya) * s + Math.sin(s * 6 + i) * 0.15, 0.06),
+          );
         }
         kit.line(pts, 2.4, { amp: 0.2, taper: 0.02 });
         kit.line(
@@ -433,9 +467,13 @@ export const theHarvest: SceneDef = {
 
     // ---- Neo's tower, and the long cradle of his pod in front of it.
     tower(kit, neoTower);
-    kit.line([iso.p(neoTower.c[0] + 0.3, neoTower.c[1] + 0.3, 1.0), iso.p(POD_C[0], POD_C[1], 0.9)], 4, {
-      amp: 0.1,
-    });
+    kit.line(
+      [iso.p(neoTower.c[0] + 0.3, neoTower.c[1] + 0.3, 1.0), iso.p(POD_C[0], POD_C[1], 0.9)],
+      4,
+      {
+        amp: 0.1,
+      },
+    );
     kit.face(rim(kit, 1.18, POD_C[2]), { red: 0.75, blue: 0.2 }, { outline: 0.6 });
     kit.face(rim(kit, 1, POD_C[2] - 0.01), { red: 0.55, blue: 0.05 }, { outline: 0.4 });
   },
@@ -464,7 +502,9 @@ export const theHarvest: SceneDef = {
           }
           // A blue halo, then the white-hot core knocked out of it.
           kit.line(pts, 2.2, { amp: 0.15, taper: 0.1, ink: 'blue' });
-          print.erase(polyPath(strokeOutline(pts, { w: 0.9, seed: frame + k, amp: 0.1, taper: 0.1 })));
+          print.erase(
+            polyPath(strokeOutline(pts, { w: 0.9, seed: frame + k, amp: 0.1, taper: 0.1 })),
+          );
           for (const end of [pts[0]!, pts[pts.length - 1]!]) {
             print.erase(polyPath(ellipsePoints(end[0], end[1], 2.2, 2.2, 10)));
             kit.line(
@@ -529,7 +569,9 @@ export const theHarvest: SceneDef = {
         for (let i = 0; i < 9; i++) {
           const a = NEAR[0] + ((i + 0.5) / 9) * (NEAR[1] - NEAR[0]);
           const p = podPt(kit, a, 1.18, POD_C[2]);
-          print.fill(polyPath(ellipsePoints(p[0], p[1] + 1.5, 0.5, 1.6 + (i % 3) * 0.7, 8)), { red: 0.85 });
+          print.fill(polyPath(ellipsePoints(p[0], p[1] + 1.5, 0.5, 1.6 + (i % 3) * 0.7, 8)), {
+            red: 0.85,
+          });
         }
       },
     }),

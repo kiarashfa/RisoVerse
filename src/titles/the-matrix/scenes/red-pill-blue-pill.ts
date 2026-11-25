@@ -183,7 +183,12 @@ const gripAt: V3 = [GLASS_REST[0], GLASS_REST[1], GLASS_REST[2] + GLASS_GRIP];
 const TO_GLASS: Pose = reach({ ...LEAN, nod: 0.2 }, GLASS_HAND, gripAt, nOpts);
 /** The glass held under the mouth: the grip sits a hand's width below the lips. */
 const GLASS_AT_MOUTH: V3 = [NEO_MOUTH[0], NEO_MOUTH[1], NEO_MOUTH[2] - 0.1];
-const GLASS_UP: Pose = reach({ ...LEAN, bend: 0.25, nod: 0 }, GLASS_HAND, GLASS_AT_MOUTH, mouthOpts);
+const GLASS_UP: Pose = reach(
+  { ...LEAN, bend: 0.25, nod: 0 },
+  GLASS_HAND,
+  GLASS_AT_MOUTH,
+  mouthOpts,
+);
 const GLASS_DRINK: Pose = { ...GLASS_UP, nod: -0.3 };
 const SWALLOW: Pose = { ...TO_MOUTH, nod: -0.3 };
 
@@ -205,7 +210,11 @@ function glassAt(kit: SceneKit, at: V3, tilt = 0) {
   const h = 0.17;
   const lean = tilt * 0.07;
   const top: V3 = [at[0] + ACROSS[0] * -lean, at[1] + ACROSS[1] * -lean, at[2] + h];
-  const mid = (u: number): V3 => [at[0] + (top[0] - at[0]) * u, at[1] + (top[1] - at[1]) * u, at[2] + h * u];
+  const mid = (u: number): V3 => [
+    at[0] + (top[0] - at[0]) * u,
+    at[1] + (top[1] - at[1]) * u,
+    at[2] + h * u,
+  ];
   const rim = iso.circle(top, 0.04, 'xy', 14);
   const base = iso.circle(at, 0.032, 'xy', 14);
   const water = iso.circle(mid(0.55), 0.037, 'xy', 14);
@@ -321,7 +330,10 @@ export const redPillBluePill: SceneDef = {
     for (let i = 0; i < 10; i++) {
       const u = r();
       const v = 0.75 + r() * 0.2;
-      kit.line([backMap(u, v), backMap(u + 0.01, v + 0.05 + r() * 0.05)], 0.4, { amp: 0.2, ink: 'green' });
+      kit.line([backMap(u, v), backMap(u + 0.01, v + 0.05 + r() * 0.05)], 0.4, {
+        amp: 0.2,
+        ink: 'green',
+      });
     }
 
     // ---- The tall window in the side wall: rain on the glass, a bolt of lightning outside.
@@ -350,7 +362,11 @@ export const redPillBluePill: SceneDef = {
       [win.y0 - 0.45, win.y0 + 0.05],
       [win.y1 - 0.05, win.y1 + 0.4],
     ] as const) {
-      kit.box(0, y0, 0, 0.16, y1, H - 0.1, { top: VELVET, left: VELVET, right: { ...VELVET, black: 0.4 } });
+      kit.box(0, y0, 0, 0.16, y1, H - 0.1, {
+        top: VELVET,
+        left: VELVET,
+        right: { ...VELVET, black: 0.4 },
+      });
       const cm = quadMap(sideQuad(kit, '+x', 0.16, y0, y1, 0, H - 0.1));
       for (let i = 1; i < 5; i++)
         kit.line([cm(i / 5, 0), cm(i / 5 + 0.03, 1)], 0.35, { amp: 0.2, ink: 'blue' });
@@ -373,7 +389,8 @@ export const redPillBluePill: SceneDef = {
     for (let i = 0; i < 6; i++)
       kit.line([fm(0.26 + i * 0.09, 0.98), fm(0.26 + i * 0.09, 0.84)], 0.35, { amp: 0 });
     // Fluted pilasters, a carved frieze and the mantel shelf.
-    for (const u of [0.08, 0.14, 0.86, 0.92]) kit.line([fm(u, 0.98), fm(u, 0.12)], 0.3, { amp: 0.05 });
+    for (const u of [0.08, 0.14, 0.86, 0.92])
+      kit.line([fm(u, 0.98), fm(u, 0.12)], 0.3, { amp: 0.05 });
     for (let i = 0; i < 9; i++) {
       const [x, y] = fm(0.2 + i * 0.075, 0.14);
       kit.face(ellipsePoints(x, y, 1.1, 0.7, 10), { red: 0.2, green: 0.3 }, { outline: 0.3 });
@@ -390,10 +407,14 @@ export const redPillBluePill: SceneDef = {
       right: PANEL_SIDE,
     });
     const om = quadMap(sideQuad(kit, '+y', 0.06, fp.x0 + 0.08, fp.x1 - 0.08, 1.31, 2.55));
-    kit.line([om(0.08, 0.92), om(0.92, 0.92), om(0.92, 0.08), om(0.08, 0.08), om(0.08, 0.92)], 0.45, {
-      amp: 0.05,
-      taper: 0,
-    });
+    kit.line(
+      [om(0.08, 0.92), om(0.92, 0.92), om(0.92, 0.08), om(0.08, 0.08), om(0.08, 0.92)],
+      0.45,
+      {
+        amp: 0.05,
+        taper: 0,
+      },
+    );
     const cart = ellipsePoints(...om(0.5, 0.48), 9, 11, 28);
     kit.face(cart, { red: 0.45, green: 0.5, black: 0.2 }, { outline: 0.5 });
     for (let i = 0; i < 2; i++) {
@@ -425,8 +446,16 @@ export const redPillBluePill: SceneDef = {
     const mg = sideQuad(kit, '+y', 0.051, mir.x0, mir.x1, mir.z0, mir.z1);
     kit.face(mg, { green: 0.45, blue: 0.45, black: 0.3 }, { outline: 0.5 });
     const mm = quadMap(mg);
-    kit.face(ellipsePoints(...mm(0.55, 0.45), 6, 9, 20), { black: 0.55, blue: 0.3 }, { outline: 0 });
-    kit.face(ellipsePoints(...mm(0.56, 0.28), 2.6, 3, 16), { black: 0.55, blue: 0.3 }, { outline: 0 });
+    kit.face(
+      ellipsePoints(...mm(0.55, 0.45), 6, 9, 20),
+      { black: 0.55, blue: 0.3 },
+      { outline: 0 },
+    );
+    kit.face(
+      ellipsePoints(...mm(0.56, 0.28), 2.6, 3, 16),
+      { black: 0.55, blue: 0.3 },
+      { outline: 0 },
+    );
     const hit = mm(0.38, 0.34);
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + r() * 0.3;
@@ -446,7 +475,11 @@ export const redPillBluePill: SceneDef = {
     });
     // Ornate frame cresting.
     const crest = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) =>
-      iso.p(mir.x0 + (k / 8) * (mir.x1 - mir.x0), 0.05, mir.z1 + 0.1 + Math.sin((k / 8) * Math.PI) * 0.18),
+      iso.p(
+        mir.x0 + (k / 8) * (mir.x1 - mir.x0),
+        0.05,
+        mir.z1 + 0.1 + Math.sin((k / 8) * Math.PI) * 0.18,
+      ),
     );
     kit.line(crest, 0.8, { amp: 0.1 });
 
@@ -469,12 +502,22 @@ export const redPillBluePill: SceneDef = {
       );
     }
     kit.face(
-      [iso.p(3.3, 2.1, 0.02), iso.p(3.85, 1.9, 0.02), iso.p(3.9, 2.35, 0.02), iso.p(3.35, 2.55, 0.02)],
+      [
+        iso.p(3.3, 2.1, 0.02),
+        iso.p(3.85, 1.9, 0.02),
+        iso.p(3.9, 2.35, 0.02),
+        iso.p(3.35, 2.55, 0.02),
+      ],
       { red: 0.45, green: 0.55, black: 0.3 },
       { outline: 0.5 },
     );
     kit.face(
-      [iso.p(3.38, 2.15, 0.03), iso.p(3.8, 2.0, 0.03), iso.p(3.84, 2.32, 0.03), iso.p(3.42, 2.48, 0.03)],
+      [
+        iso.p(3.38, 2.15, 0.03),
+        iso.p(3.8, 2.0, 0.03),
+        iso.p(3.84, 2.32, 0.03),
+        iso.p(3.42, 2.48, 0.03),
+      ],
       { green: 0.4, blue: 0.3, black: 0.2 },
       { outline: 0.3 },
     );
@@ -490,8 +533,8 @@ export const redPillBluePill: SceneDef = {
 
     // ---- The rug, the table and the glass of water.
     const rugAt = turned(TABLE_AT[0], TABLE_AT[1], Math.PI / 4);
-    const rugPts = [rugAt(-0.9, -1.6), rugAt(0.9, -1.6), rugAt(0.9, 1.6), rugAt(-0.9, 1.6)].map(([x, y]) =>
-      iso.p(x, y, 0.004),
+    const rugPts = [rugAt(-0.9, -1.6), rugAt(0.9, -1.6), rugAt(0.9, 1.6), rugAt(-0.9, 1.6)].map(
+      ([x, y]) => iso.p(x, y, 0.004),
     );
     kit.face(rugPts, { red: 0.55, blue: 0.3, black: 0.1 }, { outline: 0.5 });
     const rug = quadMap(rugPts);
@@ -502,7 +545,11 @@ export const redPillBluePill: SceneDef = {
     );
     for (let i = 0; i < 7; i++) {
       const [x, y] = rug(0.5, 0.15 + i * 0.12);
-      kit.face(ellipsePoints(x, y, 5, 2.3, 4), { green: 0.5, red: 0.3 }, { outline: 0.25, amp: 0.1 });
+      kit.face(
+        ellipsePoints(x, y, 5, 2.3, 4),
+        { green: 0.5, red: 0.3 },
+        { outline: 0.25, amp: 0.1 },
+      );
     }
 
     wingChair(kit, MORPHEUS_AT[0], MORPHEUS_AT[1], MORPHEUS_YAW).behind();
@@ -511,7 +558,11 @@ export const redPillBluePill: SceneDef = {
     // The pedestal table, set between them.
     const [tx, ty] = TABLE_AT;
     kit.box(tx - 0.12, ty - 0.12, 0, tx + 0.12, ty + 0.12, 0.04, { black: 0.6, red: 0.3 });
-    kit.box(tx - 0.03, ty - 0.03, 0.04, tx + 0.03, ty + 0.03, 0.6, { red: 0.4, green: 0.5, black: 0.3 });
+    kit.box(tx - 0.03, ty - 0.03, 0.04, tx + 0.03, ty + 0.03, 0.6, {
+      red: 0.4,
+      green: 0.5,
+      black: 0.3,
+    });
     kit.face(
       iso.circle([tx, ty, 0.6], 0.24, 'xy', 28),
       { red: 0.4, green: 0.5, black: 0.25 },
@@ -526,7 +577,9 @@ export const redPillBluePill: SceneDef = {
         const { iso, print } = kit;
         const flash = FLASHES.some((f) => t >= f && t < f + 0.25);
         const glass = iso.wallY(0.006, WIN.y0, WIN.y1, WIN.z0, WIN.z1);
-        kit.face(glass, flash ? { blue: 0.12 } : { blue: 0.55, green: 0.35, black: 0.12 }, { outline: 0.4 });
+        kit.face(glass, flash ? { blue: 0.12 } : { blue: 0.55, green: 0.35, black: 0.12 }, {
+          outline: 0.4,
+        });
         print.clip(polyPath(glass), () => {
           if (flash) {
             const bolt: Pt[] = [];
@@ -542,7 +595,11 @@ export const redPillBluePill: SceneDef = {
             const lane = (i * 0.618) % 1;
             const speed = 0.25 + ((i * 0.37) % 1) * 0.35;
             const v = (((t * speed + i * 0.173) % 1) + 1) % 1;
-            const p = iso.p(0.007, WIN.y0 + lane * (WIN.y1 - WIN.y0), WIN.z1 - v * (WIN.z1 - WIN.z0));
+            const p = iso.p(
+              0.007,
+              WIN.y0 + lane * (WIN.y1 - WIN.y0),
+              WIN.z1 - v * (WIN.z1 - WIN.z0),
+            );
             print.erase(
               polyPath([
                 [p[0], p[1]],
@@ -568,7 +625,9 @@ export const redPillBluePill: SceneDef = {
           const sway = Math.sin(t * 7 + i * 2.1) * 0.7 + Math.sin(t * 13 + i) * 0.4;
           const h = 3.6 + Math.sin(t * 9 + i * 1.3) * 0.7;
           print.erase(polyPath(ellipsePoints(x + sway * 0.5, y - h * 0.5, 2.6, h * 0.9, 10)));
-          print.fill(polyPath(ellipsePoints(x + sway * 0.5, y - h * 0.5, 1.4, h * 0.6, 10)), { red: 0.85 });
+          print.fill(polyPath(ellipsePoints(x + sway * 0.5, y - h * 0.5, 1.4, h * 0.6, 10)), {
+            red: 0.85,
+          });
         }
         const pend = Math.sin((t / 4) * Math.PI * 8) * 0.5;
         const [px, py] = iso.p(1.05, 0.281, 1.43);

@@ -31,7 +31,12 @@ export function cropMarks(block: Rect, { gap = 10, len = 26 } = {}): FurnitureTi
   ];
   return corners.map(([x, y, sx, sy], i) => {
     const ext = gap + len;
-    const rect = { x: sx < 0 ? x - ext - 4 : x - 4, y: sy < 0 ? y - ext - 4 : y - 4, w: ext + 8, h: ext + 8 };
+    const rect = {
+      x: sx < 0 ? x - ext - 4 : x - 4,
+      y: sy < 0 ? y - ext - 4 : y - 4,
+      w: ext + 8,
+      h: ext + 8,
+    };
     return {
       rect,
       draw(print) {
@@ -50,7 +55,13 @@ export function target(cx: number, cy: number, r = 9, seed = 950): FurnitureTile
     draw(print) {
       print.registration(
         polyPath(
-          strokeOutline(ellipsePoints(cx, cy, r, r, 40), { w: 0.7, seed, amp: 0.12, closed: true, taper: 0 }),
+          strokeOutline(ellipsePoints(cx, cy, r, r, 40), {
+            w: 0.7,
+            seed,
+            amp: 0.12,
+            closed: true,
+            taper: 0,
+          }),
         ),
       );
       regLine(print, [cx - R, cy], [cx + R, cy], seed + 1, 0.7);

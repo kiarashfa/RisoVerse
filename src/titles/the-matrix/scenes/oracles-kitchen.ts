@@ -5,7 +5,14 @@ import { ellipsePoints, polyPath, type Pt } from '@engine/geom';
 import type { Tones } from '@engine/ink/inks';
 import type { V3 } from '@engine/iso/iso';
 import { lightTones, steppedLight } from '@engine/light/rings';
-import { actor, between, perform, placed, type ActorState, type Beat } from '@engine/motion/timeline';
+import {
+  actor,
+  between,
+  perform,
+  placed,
+  type ActorState,
+  type Beat,
+} from '@engine/motion/timeline';
 import type { SceneDef, SceneKit } from '@engine/types';
 import { NEO_JACKET, ORACLE, POTENTIAL, SPOON_BOY } from '../figures/cast';
 import { rabbitPoints } from '../lib/rabbit';
@@ -129,12 +136,20 @@ const GIVE = reach(EASY, 'r', HANDOVER, {
   yaw: facing(BY_NEO, STOOL),
   ...(OB ? { body: OB } : {}),
 });
-const TAKE = reach(NEO_SAT, 'l', HANDOVER, { at: NEO_SEAT, yaw: NEO_YAW, ...(NB ? { body: NB } : {}) });
+const TAKE = reach(NEO_SAT, 'l', HANDOVER, {
+  at: NEO_SEAT,
+  yaw: NEO_YAW,
+  ...(NB ? { body: NB } : {}),
+});
 const MOUTH: V3 = (() => {
   const h = neoJ(NEO_SAT).head;
   return [h[0] + 0.07, h[1] + 0.07, h[2] - 0.08];
 })();
-const BITE = reach(NEO_SAT, 'l', MOUTH, { at: NEO_SEAT, yaw: NEO_YAW, ...(NB ? { body: NB } : {}) });
+const BITE = reach(NEO_SAT, 'l', MOUTH, {
+  at: NEO_SEAT,
+  yaw: NEO_YAW,
+  ...(NB ? { body: NB } : {}),
+});
 
 /** Seated on the floor: lowered until the lowest of knees, feet and seat rests on it. */
 function settle(q: Pose, x: number, y: number, yaw: number, body?: Body): V3 {
@@ -191,19 +206,38 @@ const GIRL_AT = settle(KNEEL, GIRL[0], GIRL[1], GIRL_YAW, POTENTIAL.body);
 function cabinets(kit: SceneKit, x0: number, x1: number, doors: number): void {
   const d = 0.62;
   kit.box(x0, 0, 0, x1, d, 0.1, { black: 0.55, red: 0.2 }, { outline: 0.4 });
-  kit.box(x0, 0, 0.1, x1, d - 0.02, COUNTER_H, { top: WOOD, left: WOOD, right: WOOD_DARK }, { outline: 0.5 });
-  kit.box(x0 - 0.01, 0, COUNTER_H, x1 + 0.01, d + 0.02, COUNTER_H + 0.04, COUNTER, { outline: 0.5 });
+  kit.box(
+    x0,
+    0,
+    0.1,
+    x1,
+    d - 0.02,
+    COUNTER_H,
+    { top: WOOD, left: WOOD, right: WOOD_DARK },
+    { outline: 0.5 },
+  );
+  kit.box(x0 - 0.01, 0, COUNTER_H, x1 + 0.01, d + 0.02, COUNTER_H + 0.04, COUNTER, {
+    outline: 0.5,
+  });
   const { iso } = kit;
   const yf = d - 0.019;
   for (let i = 0; i < doors; i++) {
     const a = x0 + ((x1 - x0) * i) / doors + 0.03;
     const b = x0 + ((x1 - x0) * (i + 1)) / doors - 0.03;
-    kit.face([iso.p(b, yf, 0.15), iso.p(a, yf, 0.15), iso.p(a, yf, 0.62), iso.p(b, yf, 0.62)], WOOD_DARK, {
-      outline: 0.4,
-    });
-    kit.face([iso.p(b, yf, 0.68), iso.p(a, yf, 0.68), iso.p(a, yf, 0.84), iso.p(b, yf, 0.84)], WOOD_DARK, {
-      outline: 0.4,
-    });
+    kit.face(
+      [iso.p(b, yf, 0.15), iso.p(a, yf, 0.15), iso.p(a, yf, 0.62), iso.p(b, yf, 0.62)],
+      WOOD_DARK,
+      {
+        outline: 0.4,
+      },
+    );
+    kit.face(
+      [iso.p(b, yf, 0.68), iso.p(a, yf, 0.68), iso.p(a, yf, 0.84), iso.p(b, yf, 0.84)],
+      WOOD_DARK,
+      {
+        outline: 0.4,
+      },
+    );
     const [kx, ky] = iso.p(i % 2 ? a + 0.05 : b - 0.05, yf, 0.55);
     kit.face(ellipsePoints(kx, ky, 0.7, 0.7, 6), { black: 0.7 }, { outline: 0 });
     const [dx, dy] = iso.p((a + b) / 2, yf, 0.78);
@@ -212,7 +246,14 @@ function cabinets(kit: SceneKit, x0: number, x1: number, doors: number): void {
 }
 
 /** Wall cupboards hung over the counter. */
-function wallCupboards(kit: SceneKit, x0: number, x1: number, z0: number, z1: number, doors: number): void {
+function wallCupboards(
+  kit: SceneKit,
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  doors: number,
+): void {
   const { iso } = kit;
   const d = 0.34;
   kit.box(x0, 0, z0, x1, d, z1, { top: WOOD, left: WOOD, right: WOOD_DARK }, { outline: 0.5 });
@@ -270,9 +311,31 @@ function stove(kit: SceneKit): void {
   ] as const)
     kit.face(iso.circle([bx, by, h + 0.002], 0.08, 'xy', 14), { black: 0.75 }, { outline: 0.3 });
   // A pot on the back burner and a kettle at the front.
-  kit.box(x1 - 0.32, 0.12, h, x1 - 0.08, 0.36, h + 0.18, { black: 0.25, blue: 0.15 }, { outline: 0.5 });
-  kit.face(iso.circle([x0 + 0.2, 0.5, h + 0.12], 0.09, 'xy', 14), { red: 0.5, black: 0.1 }, { outline: 0.5 });
-  kit.box(x0 + 0.13, 0.43, h, x0 + 0.27, 0.57, h + 0.12, { red: 0.5, black: 0.1 }, { outline: 0.5 });
+  kit.box(
+    x1 - 0.32,
+    0.12,
+    h,
+    x1 - 0.08,
+    0.36,
+    h + 0.18,
+    { black: 0.25, blue: 0.15 },
+    { outline: 0.5 },
+  );
+  kit.face(
+    iso.circle([x0 + 0.2, 0.5, h + 0.12], 0.09, 'xy', 14),
+    { red: 0.5, black: 0.1 },
+    { outline: 0.5 },
+  );
+  kit.box(
+    x0 + 0.13,
+    0.43,
+    h,
+    x0 + 0.27,
+    0.57,
+    h + 0.12,
+    { red: 0.5, black: 0.1 },
+    { outline: 0.5 },
+  );
   // The drawer under the oven and the handle bar across the top of the door.
   kit.face(
     [
@@ -300,11 +363,16 @@ function ovenDoor(kit: SceneKit, open: number): void {
       { black: 0.75, red: 0.35 },
       { outline: 0.4 },
     );
-    kit.line([iso.p(b - 0.05, d - 0.2, 0.42), iso.p(a + 0.05, d - 0.2, 0.42)], 0.5, { amp: 0, ink: 'red' });
+    kit.line([iso.p(b - 0.05, d - 0.2, 0.42), iso.p(a + 0.05, d - 0.2, 0.42)], 0.5, {
+      amp: 0,
+      ink: 'red',
+    });
   }
   const ang = open * (Math.PI / 2);
   const top = (x: number): Pt => iso.p(x, d + Math.sin(ang) * hgt, z0 + Math.cos(ang) * hgt);
-  kit.face([iso.p(b, d + 0.002, z0), iso.p(a, d + 0.002, z0), top(a), top(b)], ENAMEL, { outline: 0.5 });
+  kit.face([iso.p(b, d + 0.002, z0), iso.p(a, d + 0.002, z0), top(a), top(b)], ENAMEL, {
+    outline: 0.5,
+  });
   // The window in the door, and its handle.
   const m = (u: number, v: number): Pt =>
     iso.p(b + (a - b) * u, d + 0.003 + Math.sin(ang) * hgt * v, z0 + Math.cos(ang) * hgt * v);
@@ -321,7 +389,8 @@ function tray(kit: SceneKit, at: V3, yaw: number): void {
   const { iso, print } = kit;
   const c = Math.cos(yaw);
   const s = Math.sin(yaw);
-  const p = (u: number, v: number, z = 0) => iso.p(at[0] + u * c - v * s, at[1] + u * s + v * c, at[2] + z);
+  const p = (u: number, v: number, z = 0) =>
+    iso.p(at[0] + u * c - v * s, at[1] + u * s + v * c, at[2] + z);
   kit.face(
     [p(-0.2, -0.15), p(0.2, -0.15), p(0.2, 0.15), p(-0.2, 0.15)],
     { black: 0.3, blue: 0.1 },
@@ -337,7 +406,11 @@ function tray(kit: SceneKit, at: V3, yaw: number): void {
         kit.line([...pts, pts[0]!], 0.2, { amp: 0, taper: 0 });
         continue;
       }
-      kit.face(ellipsePoints(x, y, 1.5, 0.95, 9), { red: 0.4, green: 0.32, black: 0.05 }, { outline: 0.25 });
+      kit.face(
+        ellipsePoints(x, y, 1.5, 0.95, 9),
+        { red: 0.4, green: 0.32, black: 0.05 },
+        { outline: 0.25 },
+      );
     }
 }
 
@@ -387,7 +460,11 @@ function cigarette(kit: SceneKit, at: V3, t: number): void {
 
 function cookie(kit: SceneKit, at: V3, bitten = false): void {
   const [x, y] = kit.iso.p(at[0], at[1], at[2]);
-  kit.face(ellipsePoints(x, y, 1.6, 1.1, 10), { red: 0.4, green: 0.32, black: 0.05 }, { outline: 0.3 });
+  kit.face(
+    ellipsePoints(x, y, 1.6, 1.1, 10),
+    { red: 0.4, green: 0.32, black: 0.05 },
+    { outline: 0.3 },
+  );
   if (bitten) kit.print.erase(polyPath(ellipsePoints(x + 1.3, y - 0.6, 0.9, 0.8, 8)));
 }
 
@@ -397,7 +474,10 @@ const oracleBeats: Beat[] = [
   { t: OVEN[0] + 0.4, pose: STOOP },
   { t: TRAY[0] - 0.2, pose: STOOP },
   { t: TRAY[0] + 0.6, pose: CARRY },
-  ...travel(AT_STOVE, [5.5, 1.1, 0], TRAY[0] + 0.7, TRAY[0] + 1.6, { upper: CARRY, yaw: TO_STOVE + 0.6 }),
+  ...travel(AT_STOVE, [5.5, 1.1, 0], TRAY[0] + 0.7, TRAY[0] + 1.6, {
+    upper: CARRY,
+    yaw: TO_STOVE + 0.6,
+  }),
   { t: TRAY[1] - 0.6, pose: { ...CARRY, bend: 0.3 }, at: [5.5, 1.1, 0], yaw: TO_STOVE + 0.3 },
   { t: TRAY[1], pose: STAND },
   ...travel([5.5, 1.1, 0], AT_STOVE, TRAY[1] + 0.2, TRAY[1] + 1.0),
@@ -498,8 +578,14 @@ export const oraclesKitchen: SceneDef = {
       { black: 1 },
       { outline: 0.8 },
     );
-    kit.face([iso.p(W, -t, 0), iso.p(W, 0, 0), iso.p(W, 0, H), iso.p(W, -t, H)], { green: 0.5, black: 0.55 });
-    kit.face([iso.p(-t, D, 0), iso.p(0, D, 0), iso.p(0, D, H), iso.p(-t, D, H)], { green: 0.5, black: 0.4 });
+    kit.face([iso.p(W, -t, 0), iso.p(W, 0, 0), iso.p(W, 0, H), iso.p(W, -t, H)], {
+      green: 0.5,
+      black: 0.55,
+    });
+    kit.face([iso.p(-t, D, 0), iso.p(0, D, 0), iso.p(0, D, H), iso.p(-t, D, H)], {
+      green: 0.5,
+      black: 0.4,
+    });
 
     // ---- The waiting room: a dresser of knick-knacks, a lamp, the sofa, a rug, the door out.
     kit.box(
@@ -535,14 +621,23 @@ export const oraclesKitchen: SceneDef = {
         x + 0.06,
         0.16,
         z + hgt,
-        i % 3 === 0 ? { red: 0.5, black: 0.1 } : i % 3 === 1 ? { blue: 0.4 } : { green: 0.3, red: 0.3 },
+        i % 3 === 0
+          ? { red: 0.5, black: 0.1 }
+          : i % 3 === 1
+            ? { blue: 0.4 }
+            : { green: 0.3, red: 0.3 },
         { outline: 0.3 },
       );
     }
     // A fringed lamp at the end of the dresser.
     kit.box(1.18, 0.15, 0.85, 1.24, 0.21, 1.15, { black: 0.5 }, { outline: 0.3 });
     kit.face(
-      [iso.p(1.05, 0.18, 1.15), iso.p(1.37, 0.18, 1.15), iso.p(1.3, 0.18, 1.35), iso.p(1.12, 0.18, 1.35)],
+      [
+        iso.p(1.05, 0.18, 1.15),
+        iso.p(1.37, 0.18, 1.15),
+        iso.p(1.3, 0.18, 1.35),
+        iso.p(1.12, 0.18, 1.35),
+      ],
       { red: 0.3, green: 0.15 },
       { outline: 0.4 },
     );
@@ -559,7 +654,12 @@ export const oraclesKitchen: SceneDef = {
     );
     // The door out to the hall.
     kit.face(
-      [iso.p(0.002, 3.5, 0), iso.p(0.002, 4.3, 0), iso.p(0.002, 4.3, 2.05), iso.p(0.002, 3.5, 2.05)],
+      [
+        iso.p(0.002, 3.5, 0),
+        iso.p(0.002, 4.3, 0),
+        iso.p(0.002, 4.3, 2.05),
+        iso.p(0.002, 3.5, 2.05),
+      ],
       WOOD_DARK,
       { outline: 0.7 },
     );
@@ -589,9 +689,27 @@ export const oraclesKitchen: SceneDef = {
       },
       { outline: 0.5 },
     );
-    kit.box(0, 1.35, 0.42, 0.25, 3.1, 0.95, { red: 0.45, green: 0.5, black: 0.25 }, { outline: 0.5 });
+    kit.box(
+      0,
+      1.35,
+      0.42,
+      0.25,
+      3.1,
+      0.95,
+      { red: 0.45, green: 0.5, black: 0.25 },
+      { outline: 0.5 },
+    );
     for (const y of [1.35, 2.9])
-      kit.box(0, y, 0.42, 0.82, y + 0.2, 0.65, { red: 0.45, green: 0.5, black: 0.25 }, { outline: 0.5 });
+      kit.box(
+        0,
+        y,
+        0.42,
+        0.82,
+        y + 0.2,
+        0.65,
+        { red: 0.45, green: 0.5, black: 0.25 },
+        { outline: 0.5 },
+      );
     // The spoons, scattered round where the boy sits, and the blocks not in the air.
     for (let i = 0; i < 9; i++) {
       const a = i * 0.7 + 0.3;
@@ -721,7 +839,8 @@ export const oraclesKitchen: SceneDef = {
       const x = 2.82 + ((i * 41) % 53) / 100;
       const z = 0.5 + ((i * 29) % 110) / 100;
       const [mx, my] = iso.p(x, 0.682, z);
-      const ink: Tones = i % 3 === 0 ? { red: 0.8 } : i % 3 === 1 ? { blue: 0.7 } : { green: 0.6, red: 0.4 };
+      const ink: Tones =
+        i % 3 === 0 ? { red: 0.8 } : i % 3 === 1 ? { blue: 0.7 } : { green: 0.6, red: 0.4 };
       if (i % 4 === 0)
         kit.face(
           [
@@ -738,9 +857,15 @@ export const oraclesKitchen: SceneDef = {
 
     // ---- The partition, its doorway, the plaque over it, the plate rack, the broken vase.
     const pw = 0.12;
-    const wallTone = { top: { black: 1 }, left: KITCHEN_WALL, right: { ...KITCHEN_WALL, black: 0.15 } };
+    const wallTone = {
+      top: { black: 1 },
+      left: KITCHEN_WALL,
+      right: { ...KITCHEN_WALL, black: 0.15 },
+    };
     kit.box(WALL_X - pw / 2, 0, 0, WALL_X + pw / 2, DOOR.y0, H, wallTone, { outline: 0.6 });
-    kit.box(WALL_X - pw / 2, DOOR.y0, DOOR.z, WALL_X + pw / 2, DOOR.y1, H, wallTone, { outline: 0.6 });
+    kit.box(WALL_X - pw / 2, DOOR.y0, DOOR.z, WALL_X + pw / 2, DOOR.y1, H, wallTone, {
+      outline: 0.6,
+    });
     // Nearer than the door the partition is cut away, as a dollhouse would be; only the jamb stands.
     kit.box(WALL_X - pw / 2, DOOR.y1, 0, WALL_X + pw / 2, DOOR.y1 + 0.08, DOOR.z, WOOD_DARK, {
       outline: 0.5,
@@ -831,7 +956,12 @@ export const oraclesKitchen: SceneDef = {
           }
         }
         kit.face(
-          [iso.p(3.5, 0.03, 2.15), iso.p(4.5, 0.03, 2.15), iso.p(4.5, 0.03, 2.22), iso.p(3.5, 0.03, 2.22)],
+          [
+            iso.p(3.5, 0.03, 2.15),
+            iso.p(4.5, 0.03, 2.15),
+            iso.p(4.5, 0.03, 2.22),
+            iso.p(3.5, 0.03, 2.22),
+          ],
           WOOD,
           { outline: 0.4 },
         );
@@ -911,7 +1041,11 @@ export const oraclesKitchen: SceneDef = {
           const mid = iso.p(p[0], p[1], p[2] + 0.07);
           const tip = iso.p(p[0] + 0.07 * bend, p[1] + 0.07 * bend, p[2] + 0.14 - 0.05 * bend);
           kit.line([base, mid, tip], 0.55, { amp: 0, taper: 0, ink: 'black' });
-          kit.face(ellipsePoints(tip[0], tip[1], 1.0, 1.4, 8), { black: 0.3, blue: 0.25 }, { outline: 0.3 });
+          kit.face(
+            ellipsePoints(tip[0], tip[1], 1.0, 1.4, 8),
+            { black: 0.3, blue: 0.25 },
+            { outline: 0.3 },
+          );
         },
       },
     ),
@@ -934,7 +1068,8 @@ export const oraclesKitchen: SceneDef = {
           tray(kit, [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, (l[2] + r[2]) / 2], s.yaw);
         }
         if (t > 7.2 || t < 0.8) {
-          const hand = t > COOKIE[0] - 0.4 && t < COOKIE[0] + 1.5 ? 'l' : t > 12.0 && t < 14.4 ? 'l' : 'r';
+          const hand =
+            t > COOKIE[0] - 0.4 && t < COOKIE[0] + 1.5 ? 'l' : t > 12.0 && t < 14.4 ? 'l' : 'r';
           cigarette(kit, handPoint(kit, s, hand), t);
         }
         if (t > COOKIE[0] - 0.6 && t < COOKIE[0] + 0.9) cookie(kit, handPoint(kit, s, 'r'));
@@ -945,7 +1080,8 @@ export const oraclesKitchen: SceneDef = {
     actor(NEO_JACKET, neoBeats, {
       before: (kit) => stool(kit),
       after: (kit, t, s) => {
-        if (t > COOKIE[0] + 0.9 && t < COOKIE[1]) cookie(kit, handPoint(kit, s, 'l'), t > COOKIE[0] + 2.2);
+        if (t > COOKIE[0] + 0.9 && t < COOKIE[1])
+          cookie(kit, handPoint(kit, s, 'l'), t > COOKIE[0] + 2.2);
       },
       cover: (kit, t, s) => nearer(kit, t, s.at, [oracleTrack]),
     }),

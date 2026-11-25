@@ -41,7 +41,15 @@ const POLE = pose({
   rElbow: 0.55,
   twist: 0.2,
 });
-const SWING = { ...POLE, twist: -0.6, side: 0.1, lSwing: 1.5, rSwing: 1.4, lElbow: 0.2, rElbow: 0.15 };
+const SWING = {
+  ...POLE,
+  twist: -0.6,
+  side: 0.1,
+  lSwing: 1.5,
+  rSwing: 1.4,
+  lElbow: 0.2,
+  rElbow: 0.15,
+};
 
 function smithBeats(k: number): Beat[] {
   const home = ringAt(k, RADIUS + 0.35);
@@ -133,7 +141,10 @@ export const burlyBrawl: SceneDef = {
     // Fallen leaves, and in one drift of them the rabbit.
     for (let i = 0; i < 50; i++) {
       const p = iso.p(r() * W, r() * D, 0.01);
-      print.fill(polyPath(ellipsePoints(p[0], p[1], 1.0, 0.5, 6, r() * 3)), { red: 0.5, green: 0.55 });
+      print.fill(polyPath(ellipsePoints(p[0], p[1], 1.0, 0.5, 6, r() * 3)), {
+        red: 0.5,
+        green: 0.55,
+      });
     }
     const rb = rabbitPoints(0, 0, 1).map(([u, v]) => iso.p(4.6 + u * 0.7, 0.6 + v * 0.5, 0.01));
     print.fill(polyPath(rb), { red: 0.5, green: 0.55 });
@@ -153,8 +164,15 @@ export const burlyBrawl: SceneDef = {
       draw(kit, t) {
         for (let i = 0; i < 6; i++) {
           const v = (t / 5 + i / 6) % 1;
-          const p = kit.iso.p(0.5 + Math.sin(v * 9 + i) * 0.4 + i * 0.08, 0.9 + i * 0.1, 2.4 * (1 - v));
-          kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 1.0, 0.5, 6, v * 9)), { red: 0.5, green: 0.55 });
+          const p = kit.iso.p(
+            0.5 + Math.sin(v * 9 + i) * 0.4 + i * 0.08,
+            0.9 + i * 0.1,
+            2.4 * (1 - v),
+          );
+          kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 1.0, 0.5, 6, v * 9)), {
+            red: 0.5,
+            green: 0.55,
+          });
         }
       },
     },

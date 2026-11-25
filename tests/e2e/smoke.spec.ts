@@ -40,8 +40,12 @@ test('title page prints, tours, and goes back on Escape', async ({ page }) => {
   await page.goto('titles/the-matrix/');
   await expect(page).toHaveTitle(/The Matrix, scene by scene/);
   await expect(page.getByRole('link', { name: 'Back to the catalogue' })).toBeVisible();
-  await expect.poll(async () => (await stats(page)).scenesPrinted, { timeout: 30_000 }).toBeGreaterThan(0);
-  await expect.poll(async () => (await stats(page)).tourPhase, { timeout: 20_000 }).toMatch(/flying|holding/);
+  await expect
+    .poll(async () => (await stats(page)).scenesPrinted, { timeout: 30_000 })
+    .toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await stats(page)).tourPhase, { timeout: 20_000 })
+    .toMatch(/flying|holding/);
   await expect.poll(async () => (await stats(page)).focus, { timeout: 20_000 }).not.toBeNull();
   await expect(page.locator('section.card.in')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -60,7 +64,8 @@ test('keyboard controls and reduced motion', async ({ browser }) => {
   const zoom = () =>
     page.evaluate(
       () =>
-        (window as unknown as { risoverse: { stats: { view: { zoom: number } } } }).risoverse.stats.view.zoom,
+        (window as unknown as { risoverse: { stats: { view: { zoom: number } } } }).risoverse.stats
+          .view.zoom,
     );
   const z0 = await zoom();
   await page.keyboard.press('+');

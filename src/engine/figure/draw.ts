@@ -120,7 +120,9 @@ export function drawFigure(
   const ranked = f.parts
     .map((part, i) => ({ part, rank: rankOf(part, f.sk) + i * 1e-4 }))
     .filter((r) => r.rank >= 0)
-    .filter((r) => (opts.select ?? 'all') === 'all' || (opts.select === 'lower') === isLower(r.part));
+    .filter(
+      (r) => (opts.select ?? 'all') === 'all' || (opts.select === 'lower') === isLower(r.part),
+    );
   ranked.sort((a, b) => a.rank - b.rank);
 
   const shapes = ranked
@@ -141,7 +143,13 @@ export function drawFigure(
   // so only the silhouette keeps a contour and the joints between volumes disappear.
   for (const { part, edge } of shapes)
     if (!part.bare)
-      print.stroke(edge, { w: lineW * 2.2, seed: sd(), amp: 0.12 * Math.sqrt(unit), closed: true, taper: 0 });
+      print.stroke(edge, {
+        w: lineW * 2.2,
+        seed: sd(),
+        amp: 0.12 * Math.sqrt(unit),
+        closed: true,
+        taper: 0,
+      });
 
   const nearArm = depthOf(f.sk.J.rSh) > depthOf(f.sk.J.lSh) ? 'r' : 'l';
   const nearLeg = depthOf(f.sk.J.rHip) > depthOf(f.sk.J.lHip) ? 'r' : 'l';
@@ -178,7 +186,9 @@ export function drawFigure(
     const paint = () => {
       // Dark lenses on a dark face vanish without a thin paper rim around them.
       if (part.name.startsWith('lens'))
-        print.erase(polyPath(strokeOutline(edge, { w: lineW * 1.2, amp: 0, closed: true, taper: 0 })));
+        print.erase(
+          polyPath(strokeOutline(edge, { w: lineW * 1.2, amp: 0, closed: true, taper: 0 })),
+        );
       const line = contour(part);
       if (line === 'soft') {
         // Cloth folded over the same cloth shows as the small grey shadow it casts on what lies
@@ -193,7 +203,9 @@ export function drawFigure(
       const r = Math.max(1.2, Math.sqrt(area(pts)) * 0.28);
       if (part.mat.shade) {
         const shade = part.mat.shade;
-        const lit = polyPath(edge.map(([x, y]) => [x + toLight[0] * r, y + toLight[1] * r] as const));
+        const lit = polyPath(
+          edge.map(([x, y]) => [x + toLight[0] * r, y + toLight[1] * r] as const),
+        );
         const b = bounds(edge);
         const cut = new Path2D();
         cut.rect(b.x - 20, b.y - 20, b.w + 40, b.h + 40);
@@ -203,7 +215,9 @@ export function drawFigure(
       if (part.mat.sheen) {
         // Leather catches the key light as a thin paper-white streak along the lit edge.
         const [cx, cy] = centroid(edge);
-        const litEdge = edge.filter(([x, y]) => (x - cx) * toLight[0] + (y - cy) * toLight[1] > r * 0.6);
+        const litEdge = edge.filter(
+          ([x, y]) => (x - cx) * toLight[0] + (y - cy) * toLight[1] > r * 0.6,
+        );
         if (litEdge.length > 4)
           print.clip(path, () =>
             print.erase(
@@ -218,9 +232,16 @@ export function drawFigure(
             ),
           );
       }
-      if (part.layer === 'skirt' && part.mat.folds) drawFolds(print, f, path, edge, part.mat.folds, unit, sd);
+      if (part.layer === 'skirt' && part.mat.folds)
+        drawFolds(print, f, path, edge, part.mat.folds, unit, sd);
       if (line === true)
-        print.stroke(edge, { w: lineW, seed: sd(), amp: 0.12 * Math.sqrt(unit), closed: true, taper: 0 });
+        print.stroke(edge, {
+          w: lineW,
+          seed: sd(),
+          amp: 0.12 * Math.sqrt(unit),
+          closed: true,
+          taper: 0,
+        });
     };
     // Hair is cut away from the bare face so the features underneath stay visible.
     const bare = part.name === 'hair' && !away ? faceRegion(f, look, CAMERA) : null;
@@ -241,10 +262,17 @@ export function drawFigure(
       keep.addPath(polyPath(bare));
       print.clip(keep, paint, 'evenodd');
       const hairline = [...bare.slice(-3), ...bare.slice(0, 5)];
-      print.stroke(hairline, { w: lineW * 0.8, seed: sd(), amp: 0.08 * Math.sqrt(unit), taper: 0.5 });
+      print.stroke(hairline, {
+        w: lineW * 0.8,
+        seed: sd(),
+        amp: 0.08 * Math.sqrt(unit),
+        taper: 0.5,
+      });
     } else paint();
     if (part.name === 'hair')
-      print.clip(path, () => drawHairStrands(print, f, look, { camera: CAMERA, k: iso.k, seed: sd }));
+      print.clip(path, () =>
+        drawHairStrands(print, f, look, { camera: CAMERA, k: iso.k, seed: sd }),
+      );
     if (!away && part.name === (hasHair ? 'hair' : 'head'))
       drawFace(print, f, look, { camera: CAMERA, k: iso.k, seed: sd });
     if (part.name === 'lens1' && look.glasses) drawFrames(print, f, look, lineW, sd);
@@ -281,7 +309,8 @@ function coatOpening(f: Placed, look: Look): Pt[] | null {
   const hemZ = Math.max(0.06, J.waist[2] - drop);
   const mid = mix3(J.lKn, J.rKn, 0.5);
   const base: V3 = [J.waist[0] * 0.65 + mid[0] * 0.35, J.waist[1] * 0.65 + mid[1] * 0.35, hemZ];
-  const at = (x: number, y: number, z: number) => f.project(add(base, apply(yawF, [x * s, y * s, z])));
+  const at = (x: number, y: number, z: number) =>
+    f.project(add(base, apply(yawF, [x * s, y * s, z])));
   const rise = (J.waist[2] - hemZ) * 0.55;
   return [at(0, 0.2, rise), at(0.075, 0.24, -0.02), at(-0.075, 0.24, -0.02)];
 }
@@ -294,7 +323,8 @@ function drawFrames(print: Print, f: Placed, look: Look, lineW: number, sd: () =
   const s = (look.body ?? ADULT).hipH / ADULT.hipH;
   const H = f.sk.J.head;
   const HF = f.sk.F.head;
-  const at = (x: number, y: number, z: number) => f.project(add(H, apply(HF, [x * s, y * s, z * s])));
+  const at = (x: number, y: number, z: number) =>
+    f.project(add(H, apply(HF, [x * s, y * s, z * s])));
   const w = lineW * 0.55;
   const bridge = look.glasses!.kind === 'oval' ? 0.006 : 0.012;
   print.stroke([at(-0.013, 0.1, bridge), at(0, 0.103, bridge + 0.003), at(0.013, 0.1, bridge)], {
@@ -305,7 +335,11 @@ function drawFrames(print: Print, f: Placed, look: Look, lineW: number, sd: () =
   // Pince-nez sit on the nose with no arms.
   if (look.glasses!.kind === 'oval') return;
   for (const side of [-1, 1]) {
-    const pts = [at(side * 0.058, 0.09, 0.008), at(side * 0.08, 0.04, 0.008), at(side * 0.084, -0.02, 0.0)];
+    const pts = [
+      at(side * 0.058, 0.09, 0.008),
+      at(side * 0.08, 0.04, 0.008),
+      at(side * 0.084, -0.02, 0.0),
+    ];
     print.stroke(pts, { w, amp: 0, taper: 0.1, seed: sd() });
   }
 }

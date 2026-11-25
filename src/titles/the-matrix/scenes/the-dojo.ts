@@ -76,7 +76,14 @@ const WALL_RUN: Pose = pose({
   flutter: 0.4,
 });
 /** Morpheus at ease: one palm up, fingers curling him back in. */
-const BECKON: Pose = pose({ ...STAND, rSwing: 0.9, rOut: 0.15, rElbow: 1.1, rWrist: -0.5, rTwist: -0.9 });
+const BECKON: Pose = pose({
+  ...STAND,
+  rSwing: 0.9,
+  rOut: 0.15,
+  rElbow: 1.1,
+  rWrist: -0.5,
+  rTwist: -0.9,
+});
 /** The last punch, stopped a hand's breadth short of Morpheus's face. */
 const HELD: Pose = pose({ ...PUNCH, bend: 0.15 });
 const LEAN_AWAY: Pose = pose({ ...GUARD, bend: -0.2, nod: -0.15 });
@@ -263,7 +270,8 @@ function sudare(
   z1: number,
 ) {
   kit.face([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)], REED, { outline: 0.4 });
-  for (let a = a0 + 0.05; a < a1; a += 0.07) kit.line([at(a, z0), at(a, z1)], 0.18, { amp: 0.05, taper: 0 });
+  for (let a = a0 + 0.05; a < a1; a += 0.07)
+    kit.line([at(a, z0), at(a, z1)], 0.18, { amp: 0.05, taper: 0 });
   for (const f of [0.3, 0.7]) {
     const a = a0 + (a1 - a0) * f;
     kit.line([at(a, z1), at(a, z0 + 0.1)], 0.5, { amp: 0, ink: 'red' });
@@ -292,7 +300,12 @@ function scroll(
     { outline: 0.4 },
   );
   kit.face(
-    [at(a - w / 2, z1 - h), at(a + w / 2, z1 - h), at(a + w / 2, z1 - 0.12), at(a - w / 2, z1 - 0.12)],
+    [
+      at(a - w / 2, z1 - h),
+      at(a + w / 2, z1 - h),
+      at(a + w / 2, z1 - 0.12),
+      at(a - w / 2, z1 - 0.12),
+    ],
     { red: 0.05, green: 0.08 },
     { outline: 0.3 },
   );
@@ -305,7 +318,10 @@ function scroll(
       const horiz = (s + c + seed) % 2 === 0;
       kit.line(
         horiz
-          ? [at(a - 0.08 + dx * 0.3, zc + 0.08 - s * 0.05), at(a + 0.08 + dx * 0.3, zc + 0.06 - s * 0.05)]
+          ? [
+              at(a - 0.08 + dx * 0.3, zc + 0.08 - s * 0.05),
+              at(a + 0.08 + dx * 0.3, zc + 0.06 - s * 0.05),
+            ]
           : [at(a + dx, zc + 0.1), at(a + dx * 0.8, zc - 0.1)],
         horiz ? 0.9 : 1.1,
         { amp: 0.2, taper: 0.6 },
@@ -315,9 +331,16 @@ function scroll(
   if (rabbit) {
     // The seal at the foot of the scroll: a red square with the rabbit cut out of it.
     const z0 = z1 - h + 0.04;
-    const seal = [at(a + 0.04, z0), at(a + 0.13, z0), at(a + 0.13, z0 + 0.09), at(a + 0.04, z0 + 0.09)];
+    const seal = [
+      at(a + 0.04, z0),
+      at(a + 0.13, z0),
+      at(a + 0.13, z0 + 0.09),
+      at(a + 0.04, z0 + 0.09),
+    ];
     kit.face(seal, { red: 0.9 }, { outline: 0 });
-    const pts = rabbitPoints(0, 0, 1).map(([u, v]) => at(a + 0.05 + u * 0.07, z0 + 0.08 - v * 0.07));
+    const pts = rabbitPoints(0, 0, 1).map(([u, v]) =>
+      at(a + 0.05 + u * 0.07, z0 + 0.08 - v * 0.07),
+    );
     kit.print.erase(polyPath(pts));
   }
 }
@@ -408,7 +431,11 @@ export const theDojo: SceneDef = {
     );
     // ---- Tatami: two-to-one mats in a running bond, edged in dark cloth, the weave faint.
     for (let x = 0.15; x < W; x += 0.3)
-      kit.line([iso.p(x, 0.02, 0.003), iso.p(x, D - 0.02, 0.003)], 0.12, { amp: 0, taper: 0, ink: 'red' });
+      kit.line([iso.p(x, 0.02, 0.003), iso.p(x, D - 0.02, 0.003)], 0.12, {
+        amp: 0,
+        taper: 0,
+        ink: 'red',
+      });
     let row = 0;
     for (let y = 0; y < D - 0.01; y += 0.9, row++)
       for (let x = row % 2 ? -0.9 : 0; x < W - 0.01; x += 1.8) {
@@ -439,8 +466,11 @@ export const theDojo: SceneDef = {
       [3.35, 3.5],
       [4.12, 4.4],
     ] as const)
-      kit.face([backAt(0, z0), backAt(W, z0), backAt(W, z1), backAt(0, z1)], TIMBER, { outline: 0.5 });
-    for (const x of BACK_POSTS) kit.box(x - 0.07, 0, 0, x + 0.07, 0.08, H, TIMBER, { outline: 0.5 });
+      kit.face([backAt(0, z0), backAt(W, z0), backAt(W, z1), backAt(0, z1)], TIMBER, {
+        outline: 0.5,
+      });
+    for (const x of BACK_POSTS)
+      kit.box(x - 0.07, 0, 0, x + 0.07, 0.08, H, TIMBER, { outline: 0.5 });
 
     // ---- Side wall: screens either side of the alcove, the alcove itself, and above it all
     // the gallery with its blinds.
@@ -475,7 +505,11 @@ export const theDojo: SceneDef = {
       0.4,
       1.85,
       ALCOVE.z + 0.45,
-      { top: { red: 0.7, black: 0.6 }, left: { red: 0.6, black: 0.75 }, right: { red: 0.6, black: 0.85 } },
+      {
+        top: { red: 0.7, black: 0.6 },
+        left: { red: 0.6, black: 0.75 },
+        right: { red: 0.6, black: 0.85 },
+      },
       { outline: 0.5 },
     );
     kit.box(
@@ -490,7 +524,9 @@ export const theDojo: SceneDef = {
     );
     // The weapons stand: staffs and two swords racked against the plaster.
     const rackY = 3.05;
-    kit.box(0.05, rackY - 0.25, ALCOVE.z, 0.32, rackY + 0.18, ALCOVE.z + 0.08, TIMBER, { outline: 0.4 });
+    kit.box(0.05, rackY - 0.25, ALCOVE.z, 0.32, rackY + 0.18, ALCOVE.z + 0.08, TIMBER, {
+      outline: 0.4,
+    });
     for (let i = 0; i < 5; i++) {
       const y = rackY - 0.2 + i * 0.08;
       kit.line([iso.p(0.2, y, ALCOVE.z + 0.08), iso.p(0.04, y + 0.02, ALCOVE.z + 1.85)], 1.0, {
@@ -498,7 +534,9 @@ export const theDojo: SceneDef = {
         taper: 0.2,
       });
     }
-    kit.box(0.02, rackY - 0.3, ALCOVE.z + 0.9, 0.12, rackY + 0.2, ALCOVE.z + 0.96, TIMBER, { outline: 0.3 });
+    kit.box(0.02, rackY - 0.3, ALCOVE.z + 0.9, 0.12, rackY + 0.2, ALCOVE.z + 0.96, TIMBER, {
+      outline: 0.3,
+    });
     for (const dz of [1.05, 1.25])
       kit.line(
         [iso.p(0.1, rackY - 0.35, ALCOVE.z + dz), iso.p(0.1, rackY + 0.25, ALCOVE.z + dz + 0.04)],
@@ -531,18 +569,33 @@ export const theDojo: SceneDef = {
       { outline: 0.5 },
     );
     for (const y of SIDE_POSTS) {
-      kit.box(GALLERY.depth - 0.07, y - 0.06, 0, GALLERY.depth + 0.05, y + 0.06, GALLERY.z + 0.9, TIMBER, {
-        outline: 0.45,
-      });
+      kit.box(
+        GALLERY.depth - 0.07,
+        y - 0.06,
+        0,
+        GALLERY.depth + 0.05,
+        y + 0.06,
+        GALLERY.z + 0.9,
+        TIMBER,
+        {
+          outline: 0.45,
+        },
+      );
     }
     // The gallery rail: a top rail and a mid rail with close balusters.
     for (const z of [GALLERY.z + 0.45, GALLERY.z + 0.88])
-      kit.box(GALLERY.depth - 0.03, 0, z, GALLERY.depth + 0.03, D, z + 0.05, TIMBER, { outline: 0.35 });
-    for (let y = 0.1; y < D; y += 0.12)
-      kit.line([iso.p(GALLERY.depth, y, GALLERY.z), iso.p(GALLERY.depth, y, GALLERY.z + 0.45)], 0.35, {
-        amp: 0,
-        taper: 0,
+      kit.box(GALLERY.depth - 0.03, 0, z, GALLERY.depth + 0.03, D, z + 0.05, TIMBER, {
+        outline: 0.35,
       });
+    for (let y = 0.1; y < D; y += 0.12)
+      kit.line(
+        [iso.p(GALLERY.depth, y, GALLERY.z), iso.p(GALLERY.depth, y, GALLERY.z + 0.45)],
+        0.35,
+        {
+          amp: 0,
+          taper: 0,
+        },
+      );
   },
   motion: [
     // Dust where Neo comes down: off the kick, and off the flying kick.
@@ -553,7 +606,10 @@ export const theDojo: SceneDef = {
         dust(kit, LAND, between(t, 12.8, 13.6, 'linear'));
       },
     },
-    actor(MORPHEUS_GI, M_BEATS, { fps: 16, cover: (kit, t, s) => nearer(kit, t, s.at, [neoTrack]) }),
+    actor(MORPHEUS_GI, M_BEATS, {
+      fps: 16,
+      cover: (kit, t, s) => nearer(kit, t, s.at, [neoTrack]),
+    }),
     actor(NEO_GI, NEO_BEATS, { fps: 16, cover: (kit, t, s) => nearer(kit, t, s.at, [mTrack]) }),
   ],
 };

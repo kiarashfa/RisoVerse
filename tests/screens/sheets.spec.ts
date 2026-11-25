@@ -19,8 +19,8 @@ test('the matrix sheet, fitted', async ({ page }) => {
       () =>
         page.evaluate(
           () =>
-            (window as unknown as { risoverse: { stats: { printMs: number | null } } }).risoverse.stats
-              .printMs,
+            (window as unknown as { risoverse: { stats: { printMs: number | null } } }).risoverse
+              .stats.printMs,
         ),
       { timeout: 30_000 },
     )

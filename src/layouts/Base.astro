@@ -11,7 +11,8 @@ const { title, description } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 // Link-preview image: always an absolute URL, under the site base path.
 const image = new URL(href('og-image.jpg'), Astro.site ?? 'https://kiarashfa.github.io').toString();
-const imageAlt = 'RisoVerse: favorite films as risograph-printed isometric dioramas, drawn in code.';
+const imageAlt =
+  'RisoVerse: favorite films as risograph-printed isometric dioramas, drawn in code.';
 ---
 
 <!doctype html>

@@ -7,7 +7,10 @@ import type { TitleModule } from '@engine/types';
 const modules = import.meta.glob<{ default: TitleModule }>('./*/index.ts');
 
 const loaders = new Map<string, () => Promise<TitleModule>>(
-  Object.entries(modules).map(([path, load]) => [path.split('/')[1]!, async () => (await load()).default]),
+  Object.entries(modules).map(([path, load]) => [
+    path.split('/')[1]!,
+    async () => (await load()).default,
+  ]),
 );
 
 export const titleIds = (): string[] => [...loaders.keys()];

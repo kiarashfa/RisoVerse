@@ -94,7 +94,11 @@ export interface ActorState {
 }
 
 /** Resolves beats into per-field tracks, filling each field forward (and backward from its first use). */
-export function perform(look: Look, beats: readonly Beat[], loop?: number): (t: number) => ActorState {
+export function perform(
+  look: Look,
+  beats: readonly Beat[],
+  loop?: number,
+): (t: number) => ActorState {
   if (!beats.length) throw new Error('An actor needs at least one beat');
   const fill = <K extends 'pose' | 'at' | 'yaw' | 'look'>(k: K, fallback: NonNullable<Beat[K]>) => {
     const firstSet = beats.find((b) => b[k] !== undefined)?.[k] ?? fallback;

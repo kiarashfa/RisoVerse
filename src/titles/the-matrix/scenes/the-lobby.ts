@@ -135,7 +135,14 @@ const RIFLE_KNEEL: Pose = pose({
   lAnkle: 0.1,
   rAnkle: 0.6,
 });
-const RIFLE_DOWN: Pose = pose({ ...STAND, lSwing: 0.7, lElbow: 1.0, rSwing: 0.3, rElbow: 1.4, twist: 0.2 });
+const RIFLE_DOWN: Pose = pose({
+  ...STAND,
+  lSwing: 0.7,
+  lElbow: 1.0,
+  rSwing: 0.3,
+  rElbow: 1.4,
+  twist: 0.2,
+});
 /** The guards lie where they fell at the checkpoint. */
 const DOWN: Pose = pose({ ...REEL, pitch: -1.5, bend: -0.1, nod: 0.3, lKnee: 0.5, rKnee: 0.25 });
 const DOWN_B: Pose = pose({ ...DOWN, pitch: 1.45, bend: 0.2, nod: -0.2, lSwing: 2.2, rSwing: 0.6 });
@@ -148,7 +155,11 @@ function cartwheel(a: V3, b: V3, t0: number, t1: number, yaw: number): Beat[] {
     return {
       t: t0 + (t1 - t0) * u,
       pose: pose({ ...WHEEL, roll: -u * Math.PI * 2 }),
-      at: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0.05 + Math.sin(u * Math.PI) * 0.35] as V3,
+      at: [
+        a[0] + (b[0] - a[0]) * u,
+        a[1] + (b[1] - a[1]) * u,
+        0.05 + Math.sin(u * Math.PI) * 0.35,
+      ] as V3,
       yaw,
       ease: 'linear' as const,
     };
@@ -320,7 +331,8 @@ function pillar(kit: SceneKit, cx: number, cy: number, i: number): void {
 /** Every pillar standing nearer than someone and across them on the page, printed whole again. */
 function pillarsOver(kit: SceneKit, at: V3): void {
   for (const [i, [cx, cy]] of PILLARS.entries())
-    if (cx + cy > at[0] + at[1] + 0.2 && Math.abs(cx - cy - (at[0] - at[1])) < 1.3) pillar(kit, cx, cy, i);
+    if (cx + cy > at[0] + at[1] + 0.2 && Math.abs(cx - cy - (at[0] - at[1])) < 1.3)
+      pillar(kit, cx, cy, i);
 }
 
 /** Where a hit lands, in the room. */
@@ -361,7 +373,14 @@ function burst(kit: SceneKit, at: V3, u: number, seed: number): void {
 }
 
 /** A handgun at the end of a hand, and its flash when it fires. */
-function pistol(kit: SceneKit, s: ActorState, side: 'l' | 'r', flash: boolean, t: number, long = 0.14): void {
+function pistol(
+  kit: SceneKit,
+  s: ActorState,
+  side: 'l' | 'r',
+  flash: boolean,
+  t: number,
+  long = 0.14,
+): void {
   const J = placed(kit, s).sk.J;
   const w = J[`${side}Wr`];
   const tip = J[`${side}Tip`];
@@ -383,10 +402,13 @@ function pistol(kit: SceneKit, s: ActorState, side: 'l' | 'r', flash: boolean, t
     return [fx + Math.cos(ang) * r, fy + Math.sin(ang) * r];
   });
   kit.print.erase(polyPath(star));
-  kit.print.fill(polyPath(star.map(([x, y]) => [fx + (x - fx) * 0.55, fy + (y - fy) * 0.55] as const)), {
-    red: 0.7,
-    green: 0.3,
-  });
+  kit.print.fill(
+    polyPath(star.map(([x, y]) => [fx + (x - fx) * 0.55, fy + (y - fy) * 0.55] as const)),
+    {
+      red: 0.7,
+      green: 0.3,
+    },
+  );
 }
 
 /** Spent cases arcing out of the guns, a fresh one every few frames while firing. */
@@ -440,7 +462,10 @@ export const theLobby: SceneDef = {
   draw(kit) {
     const { iso, print } = kit;
     const t = 0.16;
-    kit.face([iso.p(-t, D, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(-t, D, 0)], GRANITE_DARK);
+    kit.face(
+      [iso.p(-t, D, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(-t, D, 0)],
+      GRANITE_DARK,
+    );
     kit.face([iso.p(W, -t, -0.4), iso.p(W, D, -0.4), iso.p(W, D, 0), iso.p(W, -t, 0)], {
       ...GRANITE_DARK,
       black: 0.7,
@@ -455,11 +480,15 @@ export const theLobby: SceneDef = {
     for (let k = 0; k < 26; k++) {
       const x = ((k * 37) % 61) / 10;
       const y = ((k * 23) % 43) / 10;
-      kit.line([iso.p(x, y, 0.003), iso.p(x + 0.3, y + 0.15, 0.003), iso.p(x + 0.5, y + 0.05, 0.003)], 0.15, {
-        amp: 0.2,
-        taper: 0.6,
-        ink: 'black',
-      });
+      kit.line(
+        [iso.p(x, y, 0.003), iso.p(x + 0.3, y + 0.15, 0.003), iso.p(x + 0.5, y + 0.05, 0.003)],
+        0.15,
+        {
+          amp: 0.2,
+          taper: 0.6,
+          ink: 'black',
+        },
+      );
     }
     // Light from the tall windows across the floor.
     steppedLight(
@@ -479,7 +508,8 @@ export const theLobby: SceneDef = {
     kit.face(iso.wallY(0, 0, D, 0, H), GRANITE_DARK);
     for (let x = 0.8; x < W; x += 0.8)
       kit.line([iso.p(x, 0.002, 0), iso.p(x, 0.002, H)], 0.3, { amp: 0, taper: 0 });
-    for (const z of [1.1, 2.2]) kit.line([iso.p(0, 0.002, z), iso.p(W, 0.002, z)], 0.3, { amp: 0, taper: 0 });
+    for (const z of [1.1, 2.2])
+      kit.line([iso.p(0, 0.002, z), iso.p(W, 0.002, z)], 0.3, { amp: 0, taper: 0 });
     for (let i = 0; i < 3; i++) {
       const x0 = 1.6 + i * 1.3;
       kit.face(
@@ -493,11 +523,19 @@ export const theLobby: SceneDef = {
         { outline: 0.5 },
       );
       kit.face(
-        [iso.p(x0, 0.004, 0), iso.p(x0 + 0.9, 0.004, 0), iso.p(x0 + 0.9, 0.004, 2.2), iso.p(x0, 0.004, 2.2)],
+        [
+          iso.p(x0, 0.004, 0),
+          iso.p(x0 + 0.9, 0.004, 0),
+          iso.p(x0 + 0.9, 0.004, 2.2),
+          iso.p(x0, 0.004, 2.2),
+        ],
         STEEL,
         { outline: 0.6 },
       );
-      kit.line([iso.p(x0 + 0.45, 0.005, 0), iso.p(x0 + 0.45, 0.005, 2.2)], 0.5, { amp: 0, taper: 0 });
+      kit.line([iso.p(x0 + 0.45, 0.005, 0), iso.p(x0 + 0.45, 0.005, 2.2)], 0.5, {
+        amp: 0,
+        taper: 0,
+      });
       // The floor indicator over each door, and its lit number.
       kit.face(
         [
@@ -529,7 +567,10 @@ export const theLobby: SceneDef = {
       );
       for (const z of [1.3, 2.2])
         kit.line([iso.p(0.004, y0, z), iso.p(0.004, y0 + 0.85, z)], 0.6, { amp: 0, taper: 0 });
-      kit.line([iso.p(0.004, y0 + 0.425, 0.4), iso.p(0.004, y0 + 0.425, 3.1)], 0.4, { amp: 0, taper: 0 });
+      kit.line([iso.p(0.004, y0 + 0.425, 0.4), iso.p(0.004, y0 + 0.425, 3.1)], 0.4, {
+        amp: 0,
+        taper: 0,
+      });
     }
     kit.face(
       [iso.p(-t, -t, H), iso.p(W, -t, H), iso.p(W, 0, H), iso.p(0, 0, H)],
@@ -573,7 +614,10 @@ export const theLobby: SceneDef = {
     kit.box(1.0, 2.25, 2.1, 1.12, 3.17, 2.24, { black: 0.25, blue: 0.15 }, { outline: 0.5 });
     for (let k = 0; k < 6; k++) {
       const [lx, ly] = iso.p(1.121, 3.11, 1.9 - k * 0.08);
-      print.fill(polyPath(ellipsePoints(lx, ly, 0.6, 0.4, 6)), k < 2 ? { green: 0.9 } : { red: 0.9 });
+      print.fill(
+        polyPath(ellipsePoints(lx, ly, 0.6, 0.4, 6)),
+        k < 2 ? { green: 0.9 } : { red: 0.9 },
+      );
     }
     // Debris and chips across the floor from the fight so far.
     for (let k = 0; k < 40; k++) {
@@ -619,7 +663,9 @@ export const theLobby: SceneDef = {
   motion: [
     // The guards where they fell at the checkpoint.
     actor(GUARD_LOOK, [{ t: 0, pose: DOWN, at: [1.6, 2.6, 0.14], yaw: 0 }], { fps: 0 }),
-    actor(GUARD_LOOK, [{ t: 0, pose: DOWN_B, at: [0.6, 3.6, 0.14], yaw: -Math.PI / 2 }], { fps: 0 }),
+    actor(GUARD_LOOK, [{ t: 0, pose: DOWN_B, at: [0.6, 3.6, 0.14], yaw: -Math.PI / 2 }], {
+      fps: 0,
+    }),
     actor(SWAT, s1Beats, {
       after: (kit, t, s) => {
         pistol(kit, s, 'l', firing(FIRING_S[0], t), t, 0.55);

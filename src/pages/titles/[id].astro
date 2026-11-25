@@ -49,7 +49,8 @@ const config: SheetPageConfig = {
     <ol>
       {scenes.map((s) => (
         <li>
-          {s.title} ({s.film}). {s.pull.kind === 'quote' ? `“${s.pull.text}” (${s.pull.by})` : s.pull.text}
+          {s.title} ({s.film}).{' '}
+          {s.pull.kind === 'quote' ? `“${s.pull.text}” (${s.pull.by})` : s.pull.text}
         </li>
       ))}
     </ol>

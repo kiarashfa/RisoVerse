@@ -214,7 +214,12 @@ export function solve(p: Pose, B: Body = ADULT, ground = true): Skeleton {
     [-1, 'l'],
   ] as const) {
     const sh = add(neck, apply(upper, [s * B.shoulderW, 0, -B.shoulderDrop]));
-    const arm = chain(upper, rotX(p[`${k}Swing`]), rotY(-s * p[`${k}Out`]), rotZ(s * p[`${k}Twist`]));
+    const arm = chain(
+      upper,
+      rotX(p[`${k}Swing`]),
+      rotY(-s * p[`${k}Out`]),
+      rotZ(s * p[`${k}Twist`]),
+    );
     const el = add(sh, apply(arm, [0, 0, -B.upperArm]));
     const fore = mm(arm, rotX(p[`${k}Elbow`]));
     const wr = add(el, apply(fore, [0, 0, -B.foreArm]));

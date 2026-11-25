@@ -46,7 +46,9 @@ function apu(kit: SceneKit, at: V3, t: number, phase: number, part: 'back' | 'fr
       );
       kit.face(pts, { red: 0.05 }, { outline: 0.3 });
     }
-    kit.box(x - 0.45, y - 0.35, COCKPIT - 0.1, x + 0.45, y + 0.25, COCKPIT, STEEL, { outline: 0.6 });
+    kit.box(x - 0.45, y - 0.35, COCKPIT - 0.1, x + 0.45, y + 0.25, COCKPIT, STEEL, {
+      outline: 0.6,
+    });
     return;
   }
   // The cage bars in front of the pilot, then the guns on either side.
@@ -54,9 +56,13 @@ function apu(kit: SceneKit, at: V3, t: number, phase: number, part: 'back' | 'fr
     const xx = x - 0.4 + k * 0.27;
     kit.line([iso.p(xx, y + 0.25, COCKPIT), iso.p(xx, y + 0.25, COCKPIT + 1.0)], 0.6, { amp: 0 });
   }
-  kit.line([iso.p(x - 0.45, y + 0.25, COCKPIT + 1.0), iso.p(x + 0.45, y + 0.25, COCKPIT + 1.0)], 1.0, {
-    amp: 0,
-  });
+  kit.line(
+    [iso.p(x - 0.45, y + 0.25, COCKPIT + 1.0), iso.p(x + 0.45, y + 0.25, COCKPIT + 1.0)],
+    1.0,
+    {
+      amp: 0,
+    },
+  );
   for (const s of [-1, 1]) {
     const base: V3 = [x + s * 0.6, y, COCKPIT + 0.6];
     const muzzle: V3 = [x + s * 0.75, y - 0.55 + recoil, COCKPIT + 1.9 - recoil];
@@ -97,7 +103,11 @@ function sentinel(kit: SceneKit, at: V3, t: number, seed: number): void {
     const end: Pt = [c[0] + Math.sin(a + 0.3) * len, c[1] - Math.cos(a) * len + 8];
     kit.line([c, mid, end], 0.8, { amp: 0.2, taper: 0.7 });
   }
-  kit.face(ellipsePoints(c[0], c[1], 6 * u, 4.5 * u, 16), { black: 0.85, blue: 0.3 }, { outline: 0.6 });
+  kit.face(
+    ellipsePoints(c[0], c[1], 6 * u, 4.5 * u, 16),
+    { black: 0.85, blue: 0.3 },
+    { outline: 0.6 },
+  );
   for (let k = 0; k < 4; k++) {
     const e: Pt = [c[0] + (-3 + k * 2) * u, c[1] + (1 + (k % 2)) * u];
     print.erase(polyPath(ellipsePoints(e[0], e[1], 1.2 * u, 1.2 * u, 8)));
@@ -140,8 +150,10 @@ export const siegeOfZion: SceneDef = {
     // Deck plates, girders up the walls, the dock doors.
     for (let x = 0.6; x < W; x += 0.6)
       kit.line([iso.p(x, 0, 0), iso.p(x, D, 0)], 0.3, { amp: 0.05, taper: 0 });
-    for (let x = 0.4; x < W; x += 1.0) kit.box(x, 0, 0, x + 0.15, 0.12, H, STEEL_DARK, { outline: 0.5 });
-    for (let y = 0.4; y < D; y += 1.0) kit.box(0, y, 0, 0.12, y + 0.15, H, STEEL_DARK, { outline: 0.5 });
+    for (let x = 0.4; x < W; x += 1.0)
+      kit.box(x, 0, 0, x + 0.15, 0.12, H, STEEL_DARK, { outline: 0.5 });
+    for (let y = 0.4; y < D; y += 1.0)
+      kit.box(0, y, 0, 0.12, y + 0.15, H, STEEL_DARK, { outline: 0.5 });
     for (const z of [1.4, 2.8]) kit.line([iso.p(0, 0.01, z), iso.p(W, 0.01, z)], 1.4, { amp: 0 });
   },
   motion: [
@@ -159,10 +171,21 @@ export const siegeOfZion: SceneDef = {
       },
     },
     ...APUS.flatMap((a) => [
-      { fps: 12, period: 1, draw: (kit: SceneKit, t: number) => apu(kit, a.at, t, a.phase, 'back') },
+      {
+        fps: 12,
+        period: 1,
+        draw: (kit: SceneKit, t: number) => apu(kit, a.at, t, a.phase, 'back'),
+      },
       actor(
         a.look,
-        [{ t: 0, pose: PILOT, at: [a.at[0], a.at[1] - 0.05, COCKPIT - 0.47], yaw: Math.PI / 2 + 0.6 }],
+        [
+          {
+            t: 0,
+            pose: PILOT,
+            at: [a.at[0], a.at[1] - 0.05, COCKPIT - 0.47],
+            yaw: Math.PI / 2 + 0.6,
+          },
+        ],
         {
           fps: 12,
           period: 1,
@@ -179,8 +202,15 @@ export const siegeOfZion: SceneDef = {
           for (let i = 0; i < 6; i++) {
             const v = (t + i / 6) % 1;
             const s = i % 2 ? 1 : -1;
-            const p = kit.iso.p(a.at[0] + s * (0.7 + v * 0.2), a.at[1] + 0.2, (COCKPIT + 0.7) * (1 - v * v));
-            kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 1.2, 0.6, 6, v * 8)), { red: 0.5, green: 0.6 });
+            const p = kit.iso.p(
+              a.at[0] + s * (0.7 + v * 0.2),
+              a.at[1] + 0.2,
+              (COCKPIT + 0.7) * (1 - v * v),
+            );
+            kit.print.fill(polyPath(ellipsePoints(p[0], p[1], 1.2, 0.6, 6, v * 8)), {
+              red: 0.5,
+              green: 0.6,
+            });
           }
       },
     },

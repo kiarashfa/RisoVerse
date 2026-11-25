@@ -101,16 +101,24 @@ export const superBurlyBrawl: SceneDef = {
   motion: [
     // The watching Smiths, motionless in the rain.
     ...WATCHERS.slice(0, 6).map((at) =>
-      actor(SMITH, [{ t: 0, pose: STAND, at, yaw: Math.atan2(-(CRATER[0] - at[0]), CRATER[1] - at[1]) }], {
-        fps: 0,
-      }),
+      actor(
+        SMITH,
+        [{ t: 0, pose: STAND, at, yaw: Math.atan2(-(CRATER[0] - at[0]), CRATER[1] - at[1]) }],
+        {
+          fps: 0,
+        },
+      ),
     ),
     actor(SMITH, flight([5.5, 2.2, 1.8], 1, 'smith')),
     actor(NEO, flight([0.9, 2.4, 1.8], -1, 'neo')),
     ...WATCHERS.slice(6).map((at) =>
-      actor(SMITH, [{ t: 0, pose: STAND, at, yaw: Math.atan2(-(CRATER[0] - at[0]), CRATER[1] - at[1]) }], {
-        fps: 0,
-      }),
+      actor(
+        SMITH,
+        [{ t: 0, pose: STAND, at, yaw: Math.atan2(-(CRATER[0] - at[0]), CRATER[1] - at[1]) }],
+        {
+          fps: 0,
+        },
+      ),
     ),
     // The shock ring and spray off each hit, and lightning that whites out the sky.
     {

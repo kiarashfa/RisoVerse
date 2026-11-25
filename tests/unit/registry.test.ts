@@ -32,7 +32,10 @@ describe('title registry', () => {
   it('rejects a title whose scenes are out of order', async () => {
     const mod = await loadTitle(contentFiles[0]!);
     const data = contentIds(contentFiles[0]!);
-    const swapped = { ...data, scenes: [data.scenes[1]!, data.scenes[0]!, ...data.scenes.slice(2)] };
+    const swapped = {
+      ...data,
+      scenes: [data.scenes[1]!, data.scenes[0]!, ...data.scenes.slice(2)],
+    };
     expect(() => validateTitle(contentFiles[0]!, swapped, mod)).toThrow(/order/);
   });
 });

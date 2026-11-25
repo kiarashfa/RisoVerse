@@ -26,7 +26,11 @@ export interface FaceOptions {
 }
 
 /** How high the hair starts above the eyes, per style, in head-local metres. */
-const HAIRLINE: Partial<Record<HairStyle, number>> = { receding: 0.075, tousled: 0.045, beehive: 0.04 };
+const HAIRLINE: Partial<Record<HairStyle, number>> = {
+  receding: 0.075,
+  tousled: 0.045,
+  beehive: 0.04,
+};
 
 /** Maps head-local (x, z) on the face onto the skull's front surface, with visibility. */
 function surface(f: Placed, look: Look, camera: V3) {
@@ -103,7 +107,10 @@ export function drawFace(print: Print, f: Placed, look: Look, o: FaceOptions): v
       print.stroke(run, { w: w * px, seed: o.seed(), amp: 0.0008 * px, taper, step: 0.25 }, ink);
   };
 
-  const fill = (pts: readonly (readonly [number, number])[], tones: Parameters<Print['fill']>[1]) => {
+  const fill = (
+    pts: readonly (readonly [number, number])[],
+    tones: Parameters<Print['fill']>[1],
+  ) => {
     const proj = pts.map(([x, z]) => onFace(x, z));
     if (proj.filter((p) => p.seen).length < proj.length * 0.6) return;
     print.overprint(polyPath(proj.map((p) => f.project(p.at))), tones);
@@ -262,7 +269,9 @@ export function drawFace(print: Print, f: Placed, look: Look, o: FaceOptions): v
       const d = mouth === 'shout' ? 0.024 : 0.01;
       const lip = onFace(0, -0.068);
       if (lip.seen) {
-        const ring = ellipsePoints(0, -0.068 - d / 2, 0.018, d / 2, 14).map(([x, z]) => onFace(x, z));
+        const ring = ellipsePoints(0, -0.068 - d / 2, 0.018, d / 2, 14).map(([x, z]) =>
+          onFace(x, z),
+        );
         if (ring.every((p) => p.seen)) print.ink(polyPath(ring.map((p) => f.project(p.at))), ink);
       }
     } else {
@@ -318,12 +327,19 @@ export function drawHairStrands(print: Print, f: Placed, look: Look, o: FaceOpti
     const run: Pt[] = [];
     for (const p of pts) {
       const n = norm3(apply(HF, [p[0], p[1], p[2] - CZ]));
-      if (dot3(n, o.camera) > 0.05) run.push(f.project(add(H, apply(HF, [p[0] * s, p[1] * s, p[2] * s]))));
+      if (dot3(n, o.camera) > 0.05)
+        run.push(f.project(add(H, apply(HF, [p[0] * s, p[1] * s, p[2] * s]))));
     }
     if (run.length >= 2)
       print.erase(
         polyPath(
-          strokeOutline(run, { w: 0.0035 * px, seed: o.seed(), amp: 0.001 * px, taper: 0.5, step: 0.3 }),
+          strokeOutline(run, {
+            w: 0.0035 * px,
+            seed: o.seed(),
+            amp: 0.001 * px,
+            taper: 0.5,
+            step: 0.3,
+          }),
         ),
       );
   }

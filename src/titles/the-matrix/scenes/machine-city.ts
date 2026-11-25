@@ -110,7 +110,8 @@ export const machineCity: SceneDef = {
           const a = i * 2.39996;
           const far = 0.35 + (i % 7) * 0.05;
           const uu = u + Math.cos(a + t * 0.6) * far * (1 - settle) + Math.sin(t * 2 + i) * 0.004;
-          const vv = v + Math.sin(a + t * 0.6) * far * 0.8 * (1 - settle) + Math.cos(t * 2 + i) * 0.004;
+          const vv =
+            v + Math.sin(a + t * 0.6) * far * 0.8 * (1 - settle) + Math.cos(t * 2 + i) * 0.004;
           const p = back(uu, vv);
           print.fill(polyPath(ellipsePoints(p[0], p[1], 2.2, 1.6, 6)), { black: 1, blue: 0.4 });
         }

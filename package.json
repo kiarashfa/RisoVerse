@@ -13,10 +13,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "brand": "node scripts/brand/brand.ts",
-    "check": "astro check && tsc --noEmit -p tsconfig.json",
+    "check": "astro check && tsc --noEmit -p tsconfig.json && pnpm run format:check",
     "lint": "eslint --config config/eslint.config.js .",
-    "format": "prettier --write . --ignore-path .gitignore --ignore-path config/prettierignore",
-    "format:check": "prettier --check . --ignore-path .gitignore --ignore-path config/prettierignore",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run --config config/vitest.config.ts",
     "test:watch": "vitest --config config/vitest.config.ts",
     "test:e2e": "playwright test --config config/playwright.config.ts --project=smoke",
@@ -42,36 +42,13 @@
     "eslint-plugin-svelte": "^3.23.1",
     "globals": "^17.13.0",
     "playwright-core": "^1.64.1",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-svelte": "^4.1.1",
+    "prettier": "3.9.10",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-svelte": "4.1.1",
     "svelte-check": "^4.7.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.0",
     "vitest": "^5.0.5"
-  },
-  "prettier": {
-    "printWidth": 110,
-    "singleQuote": true,
-    "trailingComma": "all",
-    "plugins": [
-      "prettier-plugin-astro",
-      "prettier-plugin-svelte"
-    ],
-    "overrides": [
-      {
-        "files": "*.astro",
-        "options": {
-          "parser": "astro"
-        }
-      },
-      {
-        "files": "*.svelte",
-        "options": {
-          "parser": "svelte"
-        }
-      }
-    ]
   },
   "license": "SEE LICENSE IN LICENSE"
 }

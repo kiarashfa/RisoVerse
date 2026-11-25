@@ -42,13 +42,15 @@ export function paperTile(scale: number): AnyCanvas {
     for (let px = 0; px < W; px++) {
       const X = (px + 0.5) / scale;
       const tooth =
-        tiledNoise(X / 2, Y / 2, T / 2, 71) * 0.6 + tiledNoise(X / 0.75, Y / 0.75, T / 0.75, 72) * 0.4;
+        tiledNoise(X / 2, Y / 2, T / 2, 71) * 0.6 +
+        tiledNoise(X / 0.75, Y / 0.75, T / 0.75, 72) * 0.4;
       // Two offset octaves of blotching hide the square lattice of value noise.
       const blot =
         tiledNoise(X / 64 + 0.37, Y / 64 + 0.71, T / 64, 73) * 0.55 +
         tiledNoise(X / 24 + 0.5, Y / 24 + 0.2, T / 24, 76) * 0.45;
       let k = (tooth - 0.5) * 9 + (blot - 0.5) * 3.2;
-      if (hash2(Math.floor(X * 1.25) % (T * 1.25), Math.floor(Y * 1.25) % (T * 1.25), 74) > 0.9993) k -= 40;
+      if (hash2(Math.floor(X * 1.25) % (T * 1.25), Math.floor(Y * 1.25) % (T * 1.25), 74) > 0.9993)
+        k -= 40;
       const i = (py * W + px) * 4;
       d[i] = PAPER_RGB[0] + k;
       d[i + 1] = PAPER_RGB[1] + k;

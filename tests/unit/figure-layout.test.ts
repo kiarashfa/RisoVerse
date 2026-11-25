@@ -4,7 +4,8 @@ import { ADULT, lerpPose, mirrorPose, pose, sampleClip, solve, sub } from '@engi
 import { rectsIntersect } from '@engine/geom';
 import { layoutSheet } from '@engine/sheet/layout';
 
-const len = (a: readonly number[], b: readonly number[]) => Math.hypot(...sub(a as never, b as never));
+const len = (a: readonly number[], b: readonly number[]) =>
+  Math.hypot(...sub(a as never, b as never));
 
 describe('skeleton', () => {
   it('keeps bone lengths in every pose', () => {

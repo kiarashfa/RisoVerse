@@ -4,7 +4,14 @@ import { ellipsePoints, polyPath, type Pt } from '@engine/geom';
 import type { Tones } from '@engine/ink/inks';
 import type { V3 } from '@engine/iso/iso';
 import { lightTones, steppedLight } from '@engine/light/rings';
-import { actor, between, perform, placed, type ActorState, type Beat } from '@engine/motion/timeline';
+import {
+  actor,
+  between,
+  perform,
+  placed,
+  type ActorState,
+  type Beat,
+} from '@engine/motion/timeline';
 import type { SceneDef, SceneKit } from '@engine/types';
 import { BROWN, JONES, NEO_RED_PILL, SMITH } from '../figures/cast';
 import { printGlyph } from '../lib/glyphs';
@@ -60,9 +67,23 @@ const PLUCKING: Pose = pose({
   nod: 0.25,
   turn: -0.15,
 });
-const LOOKING: Pose = pose({ ...STAND, rSwing: 0.9, rOut: 0.1, rElbow: 1.6, rTwist: 0.6, nod: 0.35 });
+const LOOKING: Pose = pose({
+  ...STAND,
+  rSwing: 0.9,
+  rOut: 0.1,
+  rElbow: 1.6,
+  rTwist: 0.6,
+  nod: 0.35,
+});
 /** One hand behind his back, the other doing all the blocking. */
-const ONE_ARM: Pose = pose({ ...GUARD, lSwing: -0.6, lOut: 0.1, lElbow: 1.9, lTwist: -1.0, bend: 0.0 });
+const ONE_ARM: Pose = pose({
+  ...GUARD,
+  lSwing: -0.6,
+  lOut: 0.1,
+  lElbow: 1.9,
+  lTwist: -1.0,
+  bend: 0.0,
+});
 const ONE_BLOCK: Pose = pose({ ...ONE_ARM, rSwing: 1.45, rOut: -0.2, rElbow: 1.4 });
 const ONE_KICK: Pose = pose({ ...KICK, lSwing: -0.6, lOut: 0.1, lElbow: 1.9 });
 const DIVING: Pose = pose({
@@ -155,7 +176,10 @@ function partner(home: V3, wait: number, back: number): Beat[] {
     { t: 1.3, pose: AIM },
     { t: 2.1, pose: STAND },
     { t: BURST[1] + wait, pose: STAND, yaw: facing(home, DOOR_OUT) },
-    ...travel(home, DOOR_OUT, BURST[1] + wait + 0.2, BURST[1] + wait + 1.2, { clip: RUN, rate: 2.2 }),
+    ...travel(home, DOOR_OUT, BURST[1] + wait + 0.2, BURST[1] + wait + 1.2, {
+      clip: RUN,
+      rate: 2.2,
+    }),
     ...travel(DOOR_OUT, DOOR_IN, BURST[1] + wait + 1.2, BURST[1] + wait + 1.5),
     { t: back, pose: STAND, at: DOOR_IN, yaw: facing(DOOR_IN, home) },
     ...travel(DOOR_IN, home, back + 0.1, back + 1.3),
@@ -193,7 +217,11 @@ function gun(kit: SceneKit, s: ActorState, t: number): void {
     s.at[1] + tip[1] + (d[1] / n) * k,
     s.at[2] + tip[2] + (d[2] / n) * k,
   ];
-  kit.line([kit.iso.p(...g(-0.05)), kit.iso.p(...g(0.12))], 1.4, { amp: 0, taper: 0, ink: 'black' });
+  kit.line([kit.iso.p(...g(-0.05)), kit.iso.p(...g(0.12))], 1.4, {
+    amp: 0,
+    taper: 0,
+    ink: 'black',
+  });
   if (t < FIRE[0] || t > FIRE[1] + 0.3 || Math.floor(t * 14) % 2) return;
   const [fx, fy] = kit.iso.p(...g(0.18));
   kit.print.erase(polyPath(ellipsePoints(fx, fy, 3.2, 2.2, 10)));
@@ -274,12 +302,19 @@ export const neoSees: SceneDef = {
       kit.line([iso.p(0, y, 0.002), iso.p(W, y, 0.002)], 0.25, { amp: 0.05, taper: 0 });
     kit.face(iso.floor(0.1, 0.85, W, 1.8, 0.003), RUNNER, { outline: 0.4 });
     for (let x = 0.4; x < W; x += 0.55)
-      kit.line([iso.p(x, 0.9, 0.004), iso.p(x + 0.1, 1.75, 0.004)], 0.2, { amp: 0.1, ink: 'black' });
+      kit.line([iso.p(x, 0.9, 0.004), iso.p(x + 0.1, 1.75, 0.004)], 0.2, {
+        amp: 0.1,
+        ink: 'black',
+      });
     // ---- Back wall: dark panelling to the dado, stained plaster above, the doors.
     kit.face(iso.wallX(0, 0, W, 0, H), PLASTER);
-    kit.face([iso.p(0, 0.002, 0), iso.p(W, 0.002, 0), iso.p(W, 0.002, 1.0), iso.p(0, 0.002, 1.0)], PANEL, {
-      outline: 0.4,
-    });
+    kit.face(
+      [iso.p(0, 0.002, 0), iso.p(W, 0.002, 0), iso.p(W, 0.002, 1.0), iso.p(0, 0.002, 1.0)],
+      PANEL,
+      {
+        outline: 0.4,
+      },
+    );
     for (let x = 0.3; x < W; x += 0.45)
       kit.face(
         [
@@ -301,7 +336,12 @@ export const neoSees: SceneDef = {
       const x = 0.4 + k * 0.72;
       print.ink(
         polyPath(
-          ellipsePoints(...iso.p(x, 0.003, 2.0 - (k % 3) * 0.2), 6 + (k % 4) * 2, 10 + (k % 3) * 3, 12),
+          ellipsePoints(
+            ...iso.p(x, 0.003, 2.0 - (k % 3) * 0.2),
+            6 + (k % 4) * 2,
+            10 + (k % 3) * 3,
+            12,
+          ),
         ),
         'black',
         0.18,
@@ -395,7 +435,12 @@ export const neoSees: SceneDef = {
       { outline: 0.4 },
     );
     kit.face(
-      [iso.p(0.003, 0.7, 1.25), iso.p(0.003, 1.9, 1.25), iso.p(0.003, 1.9, 2.35), iso.p(0.003, 0.7, 2.35)],
+      [
+        iso.p(0.003, 0.7, 1.25),
+        iso.p(0.003, 1.9, 1.25),
+        iso.p(0.003, 1.9, 2.35),
+        iso.p(0.003, 0.7, 2.35),
+      ],
       { green: 0.15, black: 0.05 },
       { outline: 0.6 },
     );
@@ -429,7 +474,8 @@ export const neoSees: SceneDef = {
     {
       fps: 10,
       draw(kit, t) {
-        const on = between(t, VISION[0], VISION[0] + 0.4) * (1 - between(t, VISION[1] - 0.4, VISION[1]));
+        const on =
+          between(t, VISION[0], VISION[0] + 0.4) * (1 - between(t, VISION[1] - 0.4, VISION[1]));
         if (on <= 0) return;
         const { iso, print } = kit;
         const cols = Math.round(26 * on);
@@ -437,11 +483,13 @@ export const neoSees: SceneDef = {
         const side = (a: number, z: number) => iso.p(0.01, a, z);
         print.clip(polyPath(iso.wallX(0, 0, W, 0, H)), () => {
           print.ink(polyPath(iso.wallX(0, 0, W, 0, H)), 'black', 0.5 * on);
-          for (let c = 0; c < cols; c++) codeColumn(kit, back, 0.1 + ((c * 0.26) % (W - 0.2)), t, c);
+          for (let c = 0; c < cols; c++)
+            codeColumn(kit, back, 0.1 + ((c * 0.26) % (W - 0.2)), t, c);
         });
         print.clip(polyPath(iso.wallY(0, 0, D, 0, H)), () => {
           print.ink(polyPath(iso.wallY(0, 0, D, 0, H)), 'black', 0.5 * on);
-          for (let c = 0; c < Math.round(cols / 3); c++) codeColumn(kit, side, 0.1 + c * 0.28, t, c + 40);
+          for (let c = 0; c < Math.round(cols / 3); c++)
+            codeColumn(kit, side, 0.1 + c * 0.28, t, c + 40);
         });
         // On the floor the boards become lines of code too.
         for (let k = 0; k < Math.round(12 * on); k++) {
@@ -514,7 +562,11 @@ export const neoSees: SceneDef = {
             from[2] + (b[2] - from[2]) * u,
           ];
           // Held, they turn slowly in place.
-          at = [at[0], at[1] + Math.sin(t * 2 + i) * 0.01 * u, at[2] + Math.cos(t * 1.7 + i) * 0.01 * u];
+          at = [
+            at[0],
+            at[1] + Math.sin(t * 2 + i) * 0.01 * u,
+            at[2] + Math.cos(t * 1.7 + i) * 0.01 * u,
+          ];
           const fall = between(t, DROP + (i % 4) * 0.05, DROP + 0.45 + (i % 4) * 0.05, 'in');
           if (fall > 0) at = [at[0] - 0.3 * fall, at[1] + 0.1 * fall, at[2] * (1 - fall) + 0.01];
           bullet(kit, at, u >= 1 && fall === 0 ? 3 : fall > 0 ? 0 : 1);

@@ -30,10 +30,12 @@ const config: CatalogueConfig = {
       <p class="font-book text-sm tracking-[0.22em] [font-variant-caps:all-small-caps] text-ink-red">
         A catalogue of favorite films and series · printed in spot inks
       </p>
-      <h1 class="mt-2 font-book text-6xl leading-none font-normal tracking-tight sm:text-8xl">RisoVerse</h1>
+      <h1 class="mt-2 font-book text-6xl leading-none font-normal tracking-tight sm:text-8xl">
+        RisoVerse
+      </h1>
       <p class="mt-4 max-w-xl font-book text-lg italic sm:text-xl">
-        Each title is one printed sheet: its scenes as isometric dollhouse rooms, inked by hand in code and
-        breathing on the page.
+        Each title is one printed sheet: its scenes as isometric dollhouse rooms, inked by hand in
+        code and breathing on the page.
       </p>
     </header>
 
@@ -47,7 +49,9 @@ const config: CatalogueConfig = {
           >
             <div class="aspect-[4/3] w-full" data-art aria-hidden="true" />
             <div class="printed mt-6">
-              <h2 class="font-book text-4xl leading-tight font-normal sm:text-5xl">{title.data.title}</h2>
+              <h2 class="font-book text-4xl leading-tight font-normal sm:text-5xl">
+                {title.data.title}
+              </h2>
               <p class="mt-2 flex flex-wrap items-center gap-x-4 font-book text-base tracking-[0.16em] [font-variant-caps:all-small-caps]">
                 <span>{title.data.years}</span>
                 <span>{title.data.scenes.length} scenes</span>

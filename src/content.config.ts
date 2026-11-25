@@ -11,7 +11,9 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const pull = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('quote'),
-    text: z.string().refine((s) => words(s) <= 10, { message: 'Quoted dialogue must be ten words or fewer' }),
+    text: z
+      .string()
+      .refine((s) => words(s) <= 10, { message: 'Quoted dialogue must be ten words or fewer' }),
     by: z.string().min(1),
   }),
   z.object({
@@ -77,7 +79,11 @@ const titles = defineCollection({
       const inkIds = new Set(m.inks.map((i) => i.id));
       m.bands.forEach((b, i) => {
         if (!inkIds.has(b.ink))
-          ctx.addIssue({ code: 'custom', path: ['bands', i, 'ink'], message: `Unknown ink "${b.ink}"` });
+          ctx.addIssue({
+            code: 'custom',
+            path: ['bands', i, 'ink'],
+            message: `Unknown ink "${b.ink}"`,
+          });
       });
       const seen = new Set<string>();
       m.scenes.forEach((s, i) => {
@@ -89,9 +95,17 @@ const titles = defineCollection({
           });
         seen.add(s.id);
         if (!inkIds.has(s.ink))
-          ctx.addIssue({ code: 'custom', path: ['scenes', i, 'ink'], message: `Unknown ink "${s.ink}"` });
+          ctx.addIssue({
+            code: 'custom',
+            path: ['scenes', i, 'ink'],
+            message: `Unknown ink "${s.ink}"`,
+          });
         if (s.band >= m.bands.length)
-          ctx.addIssue({ code: 'custom', path: ['scenes', i, 'band'], message: `No band ${s.band}` });
+          ctx.addIssue({
+            code: 'custom',
+            path: ['scenes', i, 'band'],
+            message: `No band ${s.band}`,
+          });
       });
     }),
 });

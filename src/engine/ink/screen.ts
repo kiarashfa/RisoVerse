@@ -57,7 +57,8 @@ const TONE_LUT = (() => {
   const N = 128;
   const values = new Float32Array(N * N);
   let k = 0;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) values[k++] = spot((i + 0.5) / N, (j + 0.5) / N);
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) values[k++] = spot((i + 0.5) / N, (j + 0.5) / N);
   values.sort();
   const lut = new Float32Array(257);
   for (let i = 1; i < 256; i++) lut[i] = values[Math.floor((i / 256) * values.length)]!;
@@ -104,7 +105,11 @@ export function cacheKey(g: ScreenGeometry, inkIndex: number, angle: number): st
 }
 
 /** Screens one ink into per-pixel coverage. */
-export function coverage(job: ScreenJob, k: number, caches?: Map<string, ScreenCache>): Float32Array {
+export function coverage(
+  job: ScreenJob,
+  k: number,
+  caches?: Map<string, ScreenCache>,
+): Float32Array {
   const ink = job.inks[k]!;
   const tone = job.tone[k]!;
   const line = job.line[k]!;
@@ -166,7 +171,10 @@ export function coverage(job: ScreenJob, k: number, caches?: Map<string, ScreenC
  * The result is opaque and multiply-ready: drawn onto paper with `multiply`, white
  * leaves the paper untouched.
  */
-export function overprint(job: ScreenJob, covs: readonly Float32Array[]): Uint8ClampedArray<ArrayBuffer> {
+export function overprint(
+  job: ScreenJob,
+  covs: readonly Float32Array[],
+): Uint8ClampedArray<ArrayBuffer> {
   const { width: W, height: H, scale: S } = job;
   const out = new Float32Array(W * H * 3).fill(1);
   job.inks.forEach((ink, k) => {

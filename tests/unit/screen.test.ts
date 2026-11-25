@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { coverage, dotCoverage, linearize, overprint, spot, type ScreenJob } from '@engine/ink/screen';
+import {
+  coverage,
+  dotCoverage,
+  linearize,
+  overprint,
+  spot,
+  type ScreenJob,
+} from '@engine/ink/screen';
 
 function job(
   width: number,

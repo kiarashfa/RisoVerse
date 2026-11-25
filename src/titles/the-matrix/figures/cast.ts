@@ -58,7 +58,14 @@ const earpiece =
 
 const NEO_BODY = scaleBody(ADULT, 1.02);
 /** Keanu Reeves as Neo: long face, strong level brows, dark hair, lean build. */
-const NEO_FACE = { jaw: 1.05, length: 1.08, brow: 1.35, browLift: 0.85, nose: 'long', ears: true } as const;
+const NEO_FACE = {
+  jaw: 1.05,
+  length: 1.08,
+  brow: 1.35,
+  browLift: 0.85,
+  nose: 'long',
+  ears: true,
+} as const;
 const NEO_BUILD = { shoulders: 0.98, waist: 0.9, limbs: 0.95 };
 
 /** Neo inside the Matrix: floor-length black coat with a high collar, small round shades. */
@@ -91,7 +98,10 @@ export const NEO_ASLEEP: Look = {
   ...NEO_FLAT,
   face: { ...NEO_FLAT.face, eyes: 'closed' },
   // Near black in the dark of the flat, so he reads against the desk he lies on.
-  top: { ...NEO_FLAT.top, mat: { base: { black: 0.62, blue: 0.5, green: 0.15 }, shade: { black: 0.7 } } },
+  top: {
+    ...NEO_FLAT.top,
+    mat: { base: { black: 0.62, blue: 0.5, green: 0.15 }, shade: { black: 0.7 } },
+  },
   extras: ({ J, F }) => {
     // Only what is turned toward the viewer prints, so nothing on the far side of the
     // skull shows through it, whichever way the head lies.
@@ -108,7 +118,10 @@ export const NEO_ASLEEP: Look = {
               name: `headband${i}`,
               layer: 'hair' as const,
               mat: { base: { black: 0.3, blue: 0.3 }, shade: null },
-              rings: [ring(J.head, F.head, 0.012, 0.022, arc[i]), ring(J.head, F.head, 0.012, 0.022, p)],
+              rings: [
+                ring(J.head, F.head, 0.012, 0.022, arc[i]),
+                ring(J.head, F.head, 0.012, 0.022, p),
+              ],
             },
           ]
         : [],
@@ -131,7 +144,11 @@ export const NEO_ASLEEP: Look = {
 };
 
 /** Newly woken in the pod: hairless, pale from never seeing light, wet with gel. */
-const podSkin: Material = { base: { red: 0.16, blue: 0.08 }, shade: { blue: 0.22, red: 0.12 }, sheen: true };
+const podSkin: Material = {
+  base: { red: 0.16, blue: 0.08 },
+  shade: { blue: 0.22, red: 0.12 },
+  sheen: true,
+};
 export const NEO_POD: Look = {
   body: NEO_BODY,
   build: { ...NEO_BUILD, limbs: 0.85, chest: 0.9, waist: 0.85 },
@@ -158,15 +175,32 @@ export const NEO_RED_PILL: Look = {
   ...NEO_FLAT,
   face: NEO_FACE,
   hair: { style: 'slick', mat: hairBlack },
-  top: { kind: 'shirt', mat: { base: { black: 0.7, blue: 0.25 }, shade: { black: 0.6 } }, collar: 'none' },
+  top: {
+    kind: 'shirt',
+    mat: { base: { black: 0.7, blue: 0.25 }, shade: { black: 0.6 } },
+    collar: 'none',
+  },
   legs: blackCloth,
   shoes: boots,
 };
 
 const TRINITY_BODY = scaleBody(ADULT, 0.95);
-const TRINITY_BUILD = { shoulders: 0.86, chest: 0.92, waist: 0.8, hips: 1.02, limbs: 0.84, neck: 0.85 };
+const TRINITY_BUILD = {
+  shoulders: 0.86,
+  chest: 0.92,
+  waist: 0.8,
+  hips: 1.02,
+  limbs: 0.84,
+  neck: 0.85,
+};
 /** Carrie-Anne Moss as Trinity: high cheekbones, narrow chin, strong brows. */
-const TRINITY_FACE = { jaw: 0.85, length: 1.02, brow: 1.05, nose: 'straight', lips: { red: 0.4 } } as const;
+const TRINITY_FACE = {
+  jaw: 0.85,
+  length: 1.02,
+  brow: 1.05,
+  nose: 'straight',
+  lips: { red: 0.4 },
+} as const;
 
 /** Trinity in the opening chase: latex catsuit, short leather jacket, slicked hair. */
 export const TRINITY: Look = {
@@ -191,7 +225,14 @@ export const TRINITY_COAT: Look = {
 export const MORPHEUS: Look = {
   body: scaleBody(ADULT, 1.0),
   build: { shoulders: 1.12, chest: 1.12, waist: 1.12, hips: 1.05, limbs: 1.08, neck: 1.25 },
-  face: { jaw: 1.2, length: 0.98, brow: 0.9, nose: 'broad', lips: { red: 0.25, blue: 0.2 }, creases: 0.6 },
+  face: {
+    jaw: 1.2,
+    length: 0.98,
+    brow: 0.9,
+    nose: 'broad',
+    lips: { red: 0.25, blue: 0.2 },
+    creases: 0.6,
+  },
   skin: darkSkin,
   hair: { style: 'shaved', mat: hairBlack },
   top: {
@@ -261,7 +302,12 @@ export const DUJOUR: Look = {
   face: { jaw: 0.85, brow: 1, eyes: 'wide', lips: darkLips },
   skin: paleSkin,
   hair: { style: 'beehive', mat: hairBlack },
-  top: { kind: 'shirt', mat: { base: { black: 0.85 }, shade: null }, sleeves: 'none', collar: 'none' },
+  top: {
+    kind: 'shirt',
+    mat: { base: { black: 0.85 }, shade: null },
+    sleeves: 'none',
+    collar: 'none',
+  },
   legs: latex,
   shoes: boots,
   extras: ({ J, F }) => [
@@ -323,7 +369,13 @@ export const NEO_GI: Look = {
   ...NEO_FLAT,
   face: NEO_FACE,
   hair: { style: 'slick', mat: hairBlack },
-  top: { kind: 'robe', mat: gi, length: 0.22, collar: 'lapel', inner: { base: { black: 0.9 }, shade: null } },
+  top: {
+    kind: 'robe',
+    mat: gi,
+    length: 0.22,
+    collar: 'lapel',
+    inner: { base: { black: 0.9 }, shade: null },
+  },
   legs: gi,
   shoes: skin,
 };
@@ -372,12 +424,23 @@ export const NEO_BLIND: Look = {
 export const ORACLE: Look = {
   body: scaleBody(ADULT, 0.92),
   build: { chest: 1.2, waist: 1.3, hips: 1.25, limbs: 1.08 },
-  face: { jaw: 1.1, length: 0.95, brow: 0.8, nose: 'broad', creases: 0.8, lips: { red: 0.3, blue: 0.15 } },
+  face: {
+    jaw: 1.1,
+    length: 0.95,
+    brow: 0.8,
+    nose: 'broad',
+    creases: 0.8,
+    lips: { red: 0.3, blue: 0.15 },
+  },
   skin: { base: { red: 0.55, green: 0.25, blue: 0.12 }, shade: { blue: 0.26, black: 0.1 } },
   hair: { style: 'tousled', mat: { base: { black: 0.75, red: 0.15 }, shade: null } },
   top: {
     kind: 'housecoat',
-    mat: { base: { green: 0.6, blue: 0.3, black: 0.12 }, shade: { blue: 0.3, black: 0.2 }, folds: 'dark' },
+    mat: {
+      base: { green: 0.6, blue: 0.3, black: 0.12 },
+      shade: { blue: 0.3, black: 0.2 },
+      folds: 'dark',
+    },
     length: 0.55,
     collar: 'none',
   },
@@ -560,7 +623,11 @@ const goatee =
     },
   ];
 
-const knit: Material = { base: { red: 0.3, green: 0.3, black: 0.22 }, shade: { black: 0.35 }, folds: 'dark' };
+const knit: Material = {
+  base: { red: 0.3, green: 0.3, black: 0.22 },
+  shade: { black: 0.35 },
+  folds: 'dark',
+};
 
 /** Joe Pantoliano as Cypher on the ship: a bald crown, a dark goatee, a ragged knit sweater. */
 export const CYPHER: Look = {
@@ -596,7 +663,14 @@ export const TANK: Look = {
 export const NIOBE: Look = {
   body: scaleBody(ADULT, 0.9),
   build: { ...TRINITY_BUILD, shoulders: 0.88, limbs: 0.82 },
-  face: { jaw: 0.82, length: 0.96, brow: 1.1, nose: 'small', eyes: 'narrow', lips: { red: 0.35, blue: 0.1 } },
+  face: {
+    jaw: 0.82,
+    length: 0.96,
+    brow: 1.1,
+    nose: 'small',
+    eyes: 'narrow',
+    lips: { red: 0.35, blue: 0.1 },
+  },
   skin: { base: { red: 0.5, green: 0.2, blue: 0.1 }, shade: { blue: 0.24, red: 0.1 } },
   hair: { style: 'tight', mat: hairBlack },
   top: {

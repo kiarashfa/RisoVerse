@@ -24,5 +24,6 @@ export function validateTitle(id: string, data: TitleData, mod: TitleModule): vo
       `scenes differ${missing.length ? `; missing in code: ${missing.join(', ')}` : ''}${extra.length ? `; not in content: ${extra.join(', ')}` : ''}${!missing.length && !extra.length ? '; order differs' : ''}`,
     );
   }
-  if (problems.length) throw new Error(`Title "${id}" is inconsistent:\n  - ${problems.join('\n  - ')}`);
+  if (problems.length)
+    throw new Error(`Title "${id}" is inconsistent:\n  - ${problems.join('\n  - ')}`);
 }
