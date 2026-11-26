@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '@layouts/Base.astro';
 import type { CatalogueConfig } from '@lib/catalogue-page';
-import { titleHref } from '@lib/paths';
+import { href, titleHref } from '@lib/paths';
 
 const titles = (await getCollection('titles')).sort((a, b) => a.data.order - b.data.order);
 /** Blank plates waiting for the next titles, so the sheet already reads as a list. */
@@ -74,6 +74,20 @@ const config: CatalogueConfig = {
         </li>
       ))}
     </ol>
+
+    <footer class="printed mt-16 font-book text-base tracking-[0.16em] [font-variant-caps:all-small-caps]">
+      <a class="text-ink-black underline-offset-4 hover:underline" href={href('about/')}>
+        About and privacy
+      </a>
+      <span aria-hidden="true"> · </span>
+      <a
+        class="text-ink-black underline-offset-4 hover:underline"
+        href={`${href('about/')}#privacy`}
+        data-consent-open
+      >
+        Cookie settings
+      </a>
+    </footer>
   </main>
 
   <script type="application/json" id="catalogue-config" set:html={JSON.stringify(config)}></script>

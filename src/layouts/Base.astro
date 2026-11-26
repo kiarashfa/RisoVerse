@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { href } from '@lib/paths';
+import ConsentBar from '../components/ConsentBar.astro';
 
 interface Props {
   title: string;
@@ -40,5 +41,6 @@ const imageAlt =
   </head>
   <body>
     <slot />
+    <ConsentBar />
   </body>
 </html>

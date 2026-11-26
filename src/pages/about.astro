@@ -1,0 +1,65 @@
+---
+import Base from '@layouts/Base.astro';
+import { href } from '@lib/paths';
+
+const repoUrl = 'https://github.com/kiarashfa/RisoVerse';
+const link = 'text-ink-red underline underline-offset-4';
+---
+
+<Base
+  title="About · RisoVerse"
+  description="What RisoVerse is, and how it treats your privacy: no accounts, no server, analytics only if you accept."
+>
+  <main class="mx-auto max-w-[720px] px-6 py-16 sm:py-24">
+    <article class="bg-paper px-6 py-10 font-book text-lg leading-relaxed text-ink-black sm:px-10">
+      <p class="m-0 text-sm tracking-[0.22em] [font-variant-caps:all-small-caps] text-ink-red">
+        <a class={link} href={href()}>
+          Back to the catalogue
+        </a>
+      </p>
+      <h1 class="mt-3 text-5xl leading-none font-normal tracking-tight sm:text-6xl">About</h1>
+      <p class="mt-6">
+        RisoVerse (from <i>riso</i> + <i>universe</i>) is a catalogue of favorite films and series,
+        each printed as one Risograph sheet. Every scene becomes a small isometric dollhouse room,
+        inked in a few spot colors on cream paper. Everything on the page, from the rooms and people
+        to the halftone dots and the paper grain, is drawn in code.
+      </p>
+      <p class="mt-4">
+        This is an unofficial fan project, not affiliated with or endorsed by any studio or rights
+        holder. Films, series, characters and the scenes they recall belong to their owners.
+      </p>
+
+      <h2 id="privacy" class="mt-12 scroll-mt-8 text-3xl font-normal">
+        Privacy
+      </h2>
+      <p class="mt-4">
+        RisoVerse has no server and no accounts, and it keeps nothing about you: the rooms are drawn
+        in your browser.
+      </p>
+      <h3 id="analytics" class="mt-8 text-2xl font-normal">
+        Analytics
+      </h3>
+      <p class="mt-3">
+        If you accept analytics in the cookie bar, Google Analytics counts visits to this site: the
+        page, which part of the world you visit from and your browser type. It never receives
+        anything you type or upload here, and if you decline it is not loaded at all. One answer
+        covers every project on kiarashfa.github.io. You can change it at any time:{' '}
+        <a class={link} href="#privacy" data-consent-open>
+          Cookie settings
+        </a>
+        .
+      </p>
+      <p class="mt-6">
+        Questions about privacy? Open an issue on{' '}
+        <a class={link} href={`${repoUrl}/issues`}>
+          GitHub
+        </a>
+        or write to{' '}
+        <a class={link} href="mailto:kiarashfa@gmail.com">
+          kiarashfa@gmail.com
+        </a>
+        .
+      </p>
+    </article>
+  </main>
+</Base>
