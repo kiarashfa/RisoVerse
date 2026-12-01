@@ -1,4 +1,4 @@
-name: CI
+name: CI and deploy
 
 on:
   push:
@@ -9,12 +9,14 @@ on:
 permissions:
   contents: read
 
+# One deployment at a time. A newer pull request push cancels the older check; a deploy is never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  build:
+    name: Check and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,12 +30,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Detects the site URL and base path for the build and the smoke tests.
       - id: pages
         uses: actions/configure-pages@v6
 
       - run: pnpm check
+
       - run: pnpm lint
+
       - run: pnpm format:check
+
       - run: pnpm test
 
       - name: Build
@@ -57,13 +63,14 @@ jobs:
           retention-days: 7
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: dist/
+          path: dist
+          include-hidden-files: true
 
   deploy:
-    needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
