@@ -1,0 +1,98 @@
+---
+// GitHub Pages serves dist/404.html for any address under the site that matches no page, at any
+// depth, so every link and asset here is built from the base path (never relative).
+import Base from '@layouts/Base.astro';
+import { href } from '@lib/paths';
+---
+
+<Base
+  title="Not found · RisoVerse"
+  description="There is no page at this address. Start again from the catalogue."
+  noindex
+>
+  <main class="nf relative min-h-dvh overflow-hidden bg-paper text-ink-black">
+    <svg class="nf-reg" style="left: 50%; top: 14px" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="9" />
+      <path d="M15 0v30M0 15h30" />
+    </svg>
+    <svg class="nf-reg" style="left: 50%; bottom: 14px" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="9" />
+      <path d="M15 0v30M0 15h30" />
+    </svg>
+    <svg class="nf-reg" style="left: 14px; top: 50%" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="9" />
+      <path d="M15 0v30M0 15h30" />
+    </svg>
+    <svg class="nf-reg" style="right: 14px; top: 50%" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="9" />
+      <path d="M15 0v30M0 15h30" />
+    </svg>
+
+    <div class="nf-text mx-auto flex min-h-dvh max-w-[1180px] flex-col justify-center px-6 py-24 sm:px-14">
+      <p class="m-0 text-sm tracking-[0.28em] text-ink-red uppercase">
+        Error 404 · printed in spot inks
+      </p>
+      <p class="nf-art mt-5" aria-hidden="true">
+        <span class="nf-red">404</span>
+        <span class="nf-blue">404</span>
+      </p>
+      <h1 class="mt-3 text-3xl leading-tight font-normal sm:text-4xl">
+        This sheet never made it to the press.
+      </h1>
+      <p class="mt-4 max-w-xl text-lg italic sm:text-xl">
+        The address is not in the catalogue. It may have been mistyped, or pulled from the run.
+      </p>
+      <p class="mt-8">
+        <a
+          class="inline-block bg-ink-red px-6 py-3 text-base tracking-wide text-white no-underline"
+          href={href()}
+        >
+          Back to the catalogue
+        </a>
+      </p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    background-image: radial-gradient(rgba(42, 39, 36, 0.07) 1px, transparent 1.2px);
+    background-size: 7px 7px;
+  }
+  .nf-reg {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    transform: translate(-50%, -50%);
+    fill: none;
+    stroke: #08333a;
+    stroke-width: 2;
+  }
+  /* The corner marks are centred on the paper edge midpoints, so pull the right and bottom ones in. */
+  .nf-reg[style*='right'] {
+    transform: translate(50%, -50%);
+  }
+  .nf-reg[style*='bottom'] {
+    transform: translate(-50%, 50%);
+  }
+  /* Two inks, printed slightly out of register: the same number in red and blue, multiplied. */
+  .nf-art {
+    display: grid;
+    margin: 0;
+    font-size: clamp(7rem, 26vw, 14.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .nf-art span {
+    grid-area: 1 / 1;
+    mix-blend-mode: multiply;
+  }
+  .nf-art .nf-red {
+    color: #f15060;
+    transform: translate(-0.03em, -0.02em);
+  }
+  .nf-art .nf-blue {
+    color: #0078bf;
+    transform: translate(0.03em, 0.02em);
+  }
+</style>
