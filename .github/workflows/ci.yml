@@ -48,9 +48,7 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
-      - run: pnpm exec playwright install --with-deps chromium
-
-      - name: Smoke tests
+      - name: Browser tests
         run: pnpm test:e2e
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
@@ -59,7 +57,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: config/playwright-report/
+          path: tests/e2e/.report/
           retention-days: 7
 
       - uses: actions/upload-pages-artifact@v5

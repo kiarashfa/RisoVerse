@@ -27,7 +27,7 @@ const config: CatalogueConfig = {
 
   <main id="catalogue" class="relative mx-auto max-w-[1180px] px-6 pt-20 pb-28 sm:px-14 sm:pt-24">
     <header class="printed mb-14 text-ink-black sm:mb-20">
-      <p class="font-book text-sm tracking-[0.22em] [font-variant-caps:all-small-caps] text-ink-red">
+      <p class="font-book text-sm tracking-[0.22em] [font-variant-caps:all-small-caps] text-[#ba3e4a]">
         A catalogue of favorite films and series · printed in spot inks
       </p>
       <h1 class="mt-2 font-book text-6xl leading-none font-normal tracking-tight sm:text-8xl">
@@ -67,7 +67,7 @@ const config: CatalogueConfig = {
           <div class="plate relative block p-6 sm:p-8" data-plate={`reserved-${i}`}>
             <div class="aspect-[4/3] w-full" data-art />
             <div class="mt-6 h-[5.5rem]" />
-            <p class="printed absolute inset-0 m-auto grid h-fit w-fit -rotate-6 place-items-center border-2 border-ink-red px-4 py-2 font-book text-lg tracking-[0.3em] text-ink-red [font-variant-caps:all-small-caps]">
+            <p class="printed absolute inset-0 m-auto grid h-fit w-fit -rotate-6 place-items-center border-2 border-ink-red px-4 py-2 font-book text-lg tracking-[0.3em] text-[#ba3e4a] [font-variant-caps:all-small-caps]">
               In the press
             </p>
           </div>
@@ -96,3 +96,11 @@ const config: CatalogueConfig = {
     void startCataloguePage();
   </script>
 </Base>
+
+<style is:global>
+  /* The paper is drawn on the canvas; the page behind it is paper too, so text contrast is measured on paper. */
+  html,
+  body {
+    background: var(--color-paper);
+  }
+</style>
