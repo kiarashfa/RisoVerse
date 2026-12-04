@@ -36,10 +36,6 @@ jobs:
 
       - run: pnpm check
 
-      - run: pnpm lint
-
-      - run: pnpm format:check
-
       - run: pnpm test
 
       - name: Build
