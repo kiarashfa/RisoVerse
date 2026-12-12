@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -9,15 +10,15 @@ import tailwindcss from '@tailwindcss/vite';
  * BASE_PATH. CI fills SITE_URL and BASE_PATH from the Pages configuration; override
  * them to host elsewhere (for example at the root of a custom domain, BASE_PATH=/).
  */
-const site = process.env.SITE_URL || undefined;
+const site = process.env.SITE_URL || 'https://kiarashfa.github.io';
 const base = process.env.BASE_PATH || '/RisoVerse';
 
 export default defineConfig({
-  ...(site ? { site } : {}),
+  site,
   base,
   trailingSlash: 'always',
   output: 'static',
-  integrations: [svelte(), mdx()],
+  integrations: [svelte(), mdx(), sitemap()],
   build: {
     // Keeps the deployed folder self-describing; Pages serves `_astro/` fine.
     assets: '_astro',
