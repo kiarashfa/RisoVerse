@@ -17,7 +17,7 @@ export default {
   primary: '#ea4c5a',
   secondary: '#2a86a8',
   // The icon tile shown on the card.
-  icon: 'public/favicon.svg',
+  icon: 'public/icon-512.png',
   bodyFont: 'Grotesk',
   fonts: [
     { family: 'Grotesk', file: 'scripts/brand/fonts/space-grotesk-700-normal.woff', weight: 700 },
